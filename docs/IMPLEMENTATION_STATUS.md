@@ -68,6 +68,10 @@ PostgreSQL. A fresh process resumes after the device observation. The thread
 owner can then escalate to ticketing and replay the same ticket after another
 restart. [Session 20](../sessions/20-langgraph-and-state-management/README.md)
 
+Session 21 adds a persisted onboarding dependency plan with hiring-manager
+scope, a one-attempt recovery budget for a transient account failure, and a
+Streamlit plan view. See the session runtime gate for verification status.
+
 ## Validated cumulative RAG batch, sessions 05–08
 
 Implemented in both the integrated application and independent cumulative session

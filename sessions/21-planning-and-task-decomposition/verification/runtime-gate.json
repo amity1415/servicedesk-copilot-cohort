@@ -1,0 +1,253 @@
+{
+  "session": 21,
+  "verified_at_utc": "2026-12-11T13:29:31.526177+00:00",
+  "source_state": "fd2508f119a7228d4add581011e730dd5e8d382e",
+  "checks": [
+    {
+      "name": "session-tests",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "21"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "398912bacdca16d2651b763b955fb421a5e3dca5da37830abfcfb4974b385fb5"
+    },
+    {
+      "name": "main-tests",
+      "command": [
+        "-m",
+        "pytest",
+        "--tb=short",
+        "--basetemp=.work/pytest-gate-62565737af1545ecae3ac12c92b1e891"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "7a3671b462babd27174191d68c9c155a6505099fa15f7e88b2972c18db3bf76d"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "e84303179f95893d616c0a2b58391a63035f03d118d8321064c4f711bcba977a"
+    },
+    {
+      "name": "session-run",
+      "command": [
+        "scripts/session.py",
+        "run",
+        "21"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "6201e24bc32c1b524d62563c9146891bdf61cdcf762b26aa37f4bd81bf9e4c70"
+    },
+    {
+      "name": "main-run",
+      "command": [
+        "-m",
+        "copilot",
+        "plan-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "86d48fd4cf6c9a25c67cd60d6e0c708143ed979c6bdb7ff8ecda029341e1f357"
+    },
+    {
+      "name": "starter-inherited",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "21",
+        "--variant",
+        "starter",
+        "--previous-only"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "974a9b2892e7156099b57e0c71dff1cf02ecec88258b4f29139c862db20d69f4"
+    },
+    {
+      "name": "starter-new",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "21",
+        "--variant",
+        "starter"
+      ],
+      "exit_code": 1,
+      "expected_failure": true,
+      "output_sha256": "aa4a8ae62e6b54cba8bff15758931aa145287f9b9b2b7405c16ed7e2072b3355"
+    },
+    {
+      "name": "course-check",
+      "command": [
+        "scripts/check_course.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "1f346c19de1390fbb72e3d29d316a6abce56d94435421a161c96a19477fe2157"
+    }
+  ],
+  "runtime_scope": "actual session source and integrated main application",
+  "paid_calls": 0,
+  "onboarding_planning": {
+    "mode": "live-loopback-synthetic-onboarding",
+    "candidate": {
+      "candidate_id": "C-2041",
+      "start_date": "2026-11-16"
+    },
+    "ready_instances": 2,
+    "restored_after_restart": true,
+    "foreign_read_status": 404,
+    "foreign_write_status": 404,
+    "replay_idempotent": true,
+    "failed_trace": [
+      {
+        "event": "completed",
+        "step": "hr"
+      },
+      {
+        "event": "failed",
+        "step": "account"
+      },
+      {
+        "event": "blocked",
+        "step": "laptop"
+      },
+      {
+        "event": "blocked",
+        "step": "licences"
+      },
+      {
+        "event": "blocked",
+        "step": "access"
+      }
+    ],
+    "completed_trace": [
+      {
+        "event": "completed",
+        "step": "hr"
+      },
+      {
+        "event": "failed",
+        "step": "account"
+      },
+      {
+        "event": "blocked",
+        "step": "laptop"
+      },
+      {
+        "event": "blocked",
+        "step": "licences"
+      },
+      {
+        "event": "blocked",
+        "step": "access"
+      },
+      {
+        "event": "replan",
+        "step": "account",
+        "budget_remaining": 1
+      },
+      {
+        "event": "completed",
+        "step": "account"
+      },
+      {
+        "event": "completed",
+        "step": "laptop"
+      },
+      {
+        "event": "completed",
+        "step": "licences"
+      },
+      {
+        "event": "completed",
+        "step": "access"
+      }
+    ],
+    "steps": {
+      "hr": {
+        "depends_on": [],
+        "status": "completed",
+        "attempts": 1,
+        "evidence": {
+          "source": "seeded HR record",
+          "verified": true
+        }
+      },
+      "account": {
+        "depends_on": [
+          "hr"
+        ],
+        "status": "completed",
+        "attempts": 2,
+        "evidence": {
+          "work_item": "C-2041-account"
+        }
+      },
+      "laptop": {
+        "depends_on": [
+          "account"
+        ],
+        "status": "completed",
+        "attempts": 1,
+        "evidence": {
+          "work_item": "C-2041-laptop",
+          "device_type": "Standard"
+        }
+      },
+      "licences": {
+        "depends_on": [
+          "account"
+        ],
+        "status": "completed",
+        "attempts": 1,
+        "evidence": {
+          "work_item": "C-2041-licences",
+          "application_ids": [
+            "APP-017",
+            "APP-023",
+            "APP-024"
+          ]
+        }
+      },
+      "access": {
+        "depends_on": [
+          "account",
+          "licences"
+        ],
+        "status": "completed",
+        "attempts": 1,
+        "evidence": {
+          "work_item": "C-2041-access",
+          "authorization": "manual review required"
+        }
+      }
+    },
+    "smoke_article": "KB-1017",
+    "paid_calls": 0
+  }
+}

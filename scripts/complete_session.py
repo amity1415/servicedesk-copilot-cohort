@@ -124,7 +124,7 @@ def complete(
         diagnostic_evidence = read_live_report(diagnostic_evaluation)
     elif diagnostic_evaluation is not None:
         raise RuntimeError("Live diagnostic evaluation applies to Session 19")
-    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20}:
+    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21}:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -169,6 +169,7 @@ def complete(
         18: "tools-verify",
         19: "react-verify",
         20: "graph-verify",
+        21: "plan-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -190,7 +191,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20}:
+    if number in {16, 17, 18, 19, 20, 21}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -517,6 +518,28 @@ def complete(
             "integrated": integrated_observed,
             "standalone": standalone_observed,
         }
+    if number == 21:
+        integrated = json.loads(
+            (ROOT / "reports/integrated/agents/plan-verify.json").read_text(encoding="utf-8")
+        )
+        standalone = json.loads(
+            (ROOT / "reports/cohort/session-21/solution/plan-verify.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        if (
+            integrated != standalone
+            or integrated["mode"] != "live-loopback-synthetic-onboarding"
+            or integrated["ready_instances"] != 2
+            or not integrated["restored_after_restart"]
+            or not integrated["replay_idempotent"]
+            or integrated["foreign_read_status"] != 404
+            or integrated["foreign_write_status"] != 404
+            or integrated["smoke_article"] != "KB-1017"
+            or integrated["paid_calls"] != 0
+        ):
+            raise RuntimeError("Session 21 requires matching HTTP and failure-recovery evidence")
+        evidence["onboarding_planning"] = integrated
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -755,6 +778,22 @@ def complete(
             "src/copilot/config.py",
             "src/copilot/course/experiments.py",
             "tests/test_diagnostic_graph.py",
+        ]
+    if number == 21:
+        paths = [
+            "docs/IMPLEMENTATION_STATUS.md",
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/21-planning-and-task-decomposition",
+            "sessions/implementation_manifest.json",
+            "src/copilot/agents/onboarding_plan.py",
+            "src/copilot/agents/verify_onboarding.py",
+            "src/copilot/api/app.py",
+            "src/copilot/api/onboarding_plan.py",
+            "src/copilot/cli.py",
+            "src/copilot/ui/chat.py",
+            "src/copilot/ui/onboarding_plan.py",
+            "tests/test_onboarding_plan.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

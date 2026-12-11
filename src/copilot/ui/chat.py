@@ -5,6 +5,7 @@ import os
 import httpx
 import streamlit as st
 
+from copilot.ui.onboarding_plan import show_onboarding
 from copilot.ui.rag_chat import show_chat
 
 st.set_page_config(page_title="Larkhaven IT", page_icon="🛠")
@@ -13,6 +14,7 @@ base = st.sidebar.text_input("API URL", os.getenv("COPILOT_UI_API_URL", "http://
 token = st.sidebar.text_input("Your access token", type="password")
 headers = {"Authorization": f"Bearer {token}"}
 show_chat(base, token)
+show_onboarding(base, headers)
 with st.expander("Manager approvals"):
     if st.button("Load my pending requests"):
         response = httpx.get(base + "/approvals", headers=headers, timeout=10)

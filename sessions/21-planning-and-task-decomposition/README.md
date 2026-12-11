@@ -27,3 +27,16 @@ Fail account creation and prove access provisioning does not run. Capture the fa
 ## Evidence and exit criteria
 
 Stored plan, dependency-order tests and a failed-step replanning trace. Record observed values, never desired target values. Complete [STEPS_TO_FOLLOW.md](STEPS_TO_FOLLOW.md), then retain your implementation and evidence for the next session.
+
+
+## Cumulative runtime
+
+Run `python scripts/session.py run 21` for the learner solution and
+`python -m copilot plan-verify` for the integrated application. The verifier
+uses the synthetic joiner C-2041, starts fresh loopback API instances, injects
+an account failure, and checks that persisted dependencies block downstream
+work. It restarts the API and confirms one explicit retry and replay safety.
+
+The Streamlit **Onboarding plan** view uses the authenticated hiring manager.
+It displays step dependencies, status, attempts, and the recovery trace.
+Completed steps record synthetic work items. Access requires manual review.

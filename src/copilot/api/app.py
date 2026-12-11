@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from copilot.agents.checkpointed_diagnostics import CheckpointedDiagnostics
 from copilot.agents.engine import Engine
+from copilot.agents.onboarding_plan import OnboardingPlanner
 from copilot.api.diagnostic_graph import register_graph
 from copilot.api.http import (
     ASK_RESPONSES,
@@ -23,6 +24,7 @@ from copilot.api.http import (
     identify_with,
     register_http,
 )
+from copilot.api.onboarding_plan import register_onboarding
 from copilot.api.tools import register_tools
 from copilot.config import get_settings
 from copilot.rag.grounded import configured_rag
@@ -46,6 +48,7 @@ def create_app(
     diagnostic_max_steps: int = 6,
     diagnostic_database_url: str | None = None,
     graph_interrupt_after_tool: bool = False,
+    onboarding_account=None,
 ) -> FastAPI:
     configured = configured_tokens(tokens)
     runtime = Runtime(state, data)
@@ -64,6 +67,7 @@ def create_app(
     ingestion_lock = Lock()
     register_http(app)
     register_tools(app, engine.tools, identify)
+    register_onboarding(app, OnboardingPlanner(state, data, onboarding_account), identify)
     if diagnostic_database_url is not None:
         graph = CheckpointedDiagnostics(
             diagnostic_database_url, engine.tools, interrupt_after_tool=graph_interrupt_after_tool

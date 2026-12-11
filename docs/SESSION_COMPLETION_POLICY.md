@@ -69,6 +69,11 @@ standalone and integrated reports from separate schemas. Each run starts
 three API processes, checks ownership before reading a checkpoint, and
 verifies that request 3 produces one ticket across restarts.
 
+Session 21 runs `plan-verify` against two successive loopback API instances from
+each source tree. It checks persisted dependencies, an injected account outage,
+one explicit retry, hiring-manager scope and the existing Mac VPN smoke case.
+Onboarding work items are synthetic. No external HR system or paid model is used.
+
 The `status` field in `sessions/implementation_manifest.json` describes source
 availability. The separate `completion_state` describes audited completion:
 `pending_verification`, `verification_failed`, `verified_awaiting_commit`,
