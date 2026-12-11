@@ -28,3 +28,17 @@ Return an authoritative-looking document with no relevant evidence and require a
 ## Evidence and exit criteria
 
 Two-source answer, caught unsupported draft and measured reflection overhead. Record observed values, never desired target values. Complete [STEPS_TO_FOLLOW.md](STEPS_TO_FOLLOW.md), then retain your implementation and evidence for the next session.
+
+
+## Cumulative runtime
+
+Run `python scripts/session.py run 23` and `python -m copilot reflection-verify`
+for scripted loopback verification on the actual synthetic corpus. The opt-in
+`POST /rag/reflect` endpoint looks up the applicable policy and procedure,
+verifies exact excerpts, and retries once before abstaining. The existing
+`/ask` path and Session 22 memory remain available.
+
+After approving a live provider and usage budget, configure its key and model
+locally and run `python -m copilot reflection-verify --live`. Supply
+`reports/integrated/agents/reflection-live.json` to the completion gate using
+`--reflection-evaluation`. Scripted checks do not complete the live gate.

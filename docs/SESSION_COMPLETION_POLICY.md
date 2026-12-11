@@ -79,6 +79,12 @@ measures bounded topic context, verifies explicit consent and cross-thread recal
 rejects approval instructions, and checks that deletion preserves the Session 21
 onboarding checkpoint and the existing approval boundary.
 
+Session 23 runs `reflection-verify` through both HTTP source trees. A scripted
+unsupported draft must be rejected and revised. Run `reflection-verify --live`
+separately with the configured model after the provider budget has been approved,
+then pass its report with `--reflection-evaluation`. The live report must show
+both sources and actual reviewer usage and latency before advancing.
+
 The `status` field in `sessions/implementation_manifest.json` describes source
 availability. The separate `completion_state` describes audited completion:
 `pending_verification`, `verification_failed`, `verified_awaiting_commit`,

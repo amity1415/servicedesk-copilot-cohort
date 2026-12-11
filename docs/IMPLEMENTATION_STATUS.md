@@ -76,6 +76,10 @@ Session 22 adds employee-scoped presentation preferences and consented last issu
 topic history. Consent, recall after restart, deletion, and preservation of the
 Session 21 onboarding plan are covered by the session runtime gate.
 
+Session 23 implements an opt-in two-source reflection endpoint. The scripted
+verification rejects an unsupported draft, retries once, and retains the
+Session 22 memory behavior. Live provider quality and review overhead are pending.
+
 ## Validated cumulative RAG batch, sessions 05–08
 
 Implemented in both the integrated application and independent cumulative session

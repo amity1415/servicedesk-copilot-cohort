@@ -27,6 +27,7 @@ from copilot.api.http import (
     register_http,
 )
 from copilot.api.onboarding_plan import register_onboarding
+from copilot.api.reflection import register_reflection
 from copilot.api.tools import register_tools
 from copilot.config import get_settings
 from copilot.rag.grounded import configured_rag
@@ -51,6 +52,7 @@ def create_app(
     diagnostic_database_url: str | None = None,
     graph_interrupt_after_tool: bool = False,
     onboarding_account=None,
+    reflection_client=None,
 ) -> FastAPI:
     configured = configured_tokens(tokens)
     runtime = Runtime(state, data)
@@ -74,6 +76,7 @@ def create_app(
     register_memory(
         app, memory, identify, delete_legacy=lambda actor: runtime.memory(actor, delete=True)
     )
+    register_reflection(app, engine.retriever, runtime.employee, identify, reflection_client)
     if diagnostic_database_url is not None:
         graph = CheckpointedDiagnostics(
             diagnostic_database_url, engine.tools, interrupt_after_tool=graph_interrupt_after_tool

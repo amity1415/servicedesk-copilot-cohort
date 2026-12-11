@@ -19,12 +19,13 @@ OTHER = {"Authorization": "Bearer course-other-21"}
 
 
 @contextmanager
-def running(data, state, account=None):
+def running(data, state, account=None, **app_options):
     app = create_app(
         data,
         state,
         {"course-manager-21": "E1062", "course-other-21": "E1166"},
         onboarding_account=account,
+        **app_options,
     )
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))

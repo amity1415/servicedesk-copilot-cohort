@@ -1,0 +1,178 @@
+{
+  "session": 23,
+  "verified_at_utc": "2026-12-11T13:54:23.170877+00:00",
+  "source_state": "e7cac73d19aa0779fd577588ad29f22858fc445c",
+  "checks": [
+    {
+      "name": "session-tests",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "23"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "4de2372a5b96ca1b954409cbd14d6172508d1075424e64cae1d8b97e28f38feb"
+    },
+    {
+      "name": "main-tests",
+      "command": [
+        "-m",
+        "pytest",
+        "--tb=short",
+        "--basetemp=.work/pytest-gate-db6da103021b407587276213619d016d"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "2fa4ca59a3f6829f3008558177da875b9aa88d767fec36788475868fa29c1a5a"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "91a3a8078d64e0d7fec4b5c941b0c841b17624091b6414cef33f19371e897ee2"
+    },
+    {
+      "name": "session-run",
+      "command": [
+        "scripts/session.py",
+        "run",
+        "23"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "dd10b1de6adcb102b821b4de6efeb0ad7da216b45a4d64236f1590d7ec10296a"
+    },
+    {
+      "name": "main-run",
+      "command": [
+        "-m",
+        "copilot",
+        "reflection-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "a690576c70c85ae0a52984738aac19d80fc5777a09dd2827b8d10466feddb00d"
+    },
+    {
+      "name": "starter-inherited",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "23",
+        "--variant",
+        "starter",
+        "--previous-only"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "d1372e213bec480b5fa4e04dc4b3b207cd6c6d719292f210eb8150a4585d5d7d"
+    },
+    {
+      "name": "starter-new",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "23",
+        "--variant",
+        "starter"
+      ],
+      "exit_code": 1,
+      "expected_failure": true,
+      "output_sha256": "a3df84a7d6fddb92f7c15a7cdfbeac6861ded10885d8dfb9034bad3e801b5bf6"
+    },
+    {
+      "name": "course-check",
+      "command": [
+        "scripts/check_course.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "1f346c19de1390fbb72e3d29d316a6abce56d94435421a161c96a19477fe2157"
+    }
+  ],
+  "runtime_scope": "actual session source and integrated main application",
+  "paid_calls": 0,
+  "scripted_reflection": {
+    "mode": "loopback-scripted-reflection",
+    "document_ids": [
+      "KB-1017",
+      "POL-006_v1.4"
+    ],
+    "attempts": [
+      {
+        "attempt": 1,
+        "documents": [
+          "KB-1017",
+          "POL-006_v1.4"
+        ],
+        "outcome": "unsupported_citation"
+      },
+      {
+        "attempt": 2,
+        "documents": [
+          "KB-1017",
+          "POL-006_v1.4"
+        ],
+        "outcome": "supported"
+      }
+    ],
+    "model_calls": 3,
+    "provider_tokens": null,
+    "provider_models": [],
+    "review_calls": 1,
+    "review_tokens": null,
+    "review_seconds": 0.0,
+    "reflection_sha256": "7d1e1c36bd8b861ba59e4c84d148ac8ec9874c03fb1a49bc438485d7cf28f147",
+    "previous_memory_workflow": true,
+    "unsupported_draft_caught": true
+  },
+  "live_reflection": {
+    "mode": "live-provider-reflection",
+    "document_ids": [
+      "KB-1017",
+      "POL-006_v1.4"
+    ],
+    "attempts": [
+      {
+        "attempt": 1,
+        "documents": [
+          "KB-1017",
+          "POL-006_v1.4"
+        ],
+        "outcome": "supported"
+      }
+    ],
+    "model_calls": 2,
+    "provider_tokens": 1442,
+    "provider_models": [
+      "gpt-6-luna"
+    ],
+    "wall_seconds": 5.985809,
+    "review_calls": 1,
+    "review_tokens": 336,
+    "review_seconds": 2.080909,
+    "reflection_sha256": "7d1e1c36bd8b861ba59e4c84d148ac8ec9874c03fb1a49bc438485d7cf28f147",
+    "previous_memory_workflow": true,
+    "unsupported_draft_caught": null
+  }
+}

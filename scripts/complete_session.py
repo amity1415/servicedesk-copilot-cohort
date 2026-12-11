@@ -69,6 +69,7 @@ def complete(
     evaluation_dataset=None,
     tool_evaluation=None,
     diagnostic_evaluation=None,
+    reflection_evaluation=None,
 ):
     path = ROOT / "sessions/implementation_manifest.json"
     manifest = json.loads(path.read_text())
@@ -124,7 +125,26 @@ def complete(
         diagnostic_evidence = read_live_report(diagnostic_evaluation)
     elif diagnostic_evaluation is not None:
         raise RuntimeError("Live diagnostic evaluation applies to Session 19")
-    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22}:
+    if number == 23:
+        if reflection_evaluation is None:
+            raise RuntimeError(item["completion_blocker"])
+        live_reflection = json.loads(reflection_evaluation.read_text(encoding="utf-8"))
+        reflection_source = ROOT / "src/copilot/rag/reflection.py"
+        if (
+            live_reflection["mode"] != "live-provider-reflection"
+            or live_reflection["document_ids"] != ["KB-1017", "POL-006_v1.4"]
+            or not live_reflection["provider_models"]
+            or not 2 <= live_reflection["model_calls"] <= 4
+            or not live_reflection["review_tokens"]
+            or not live_reflection["review_seconds"] > 0
+            or live_reflection["attempts"][-1]["outcome"] != "supported"
+            or live_reflection["reflection_sha256"]
+            != hashlib.sha256(reflection_source.read_bytes()).hexdigest()
+        ):
+            raise RuntimeError("Session 23 requires measured reviewer usage on both sources")
+    elif reflection_evaluation is not None:
+        raise RuntimeError("Live reflection evidence applies to Session 23")
+    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23}:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -171,6 +191,7 @@ def complete(
         20: "graph-verify",
         21: "plan-verify",
         22: "memory-verify",
+        23: "reflection-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -192,7 +213,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -568,6 +589,29 @@ def complete(
         ):
             raise RuntimeError("Session 22 requires matching memory and inherited workflow proofs")
         evidence["employee_memory"] = integrated
+    if number == 23:
+
+        def local_reflection(path):
+            result = json.loads(path.read_text(encoding="utf-8"))
+            result.pop("wall_seconds")
+            return result
+
+        integrated = local_reflection(ROOT / "reports/integrated/agents/reflection-verify.json")
+        standalone = local_reflection(
+            ROOT / "reports/cohort/session-23/solution/reflection-verify.json"
+        )
+        if (
+            integrated != standalone
+            or integrated["mode"] != "loopback-scripted-reflection"
+            or not integrated["previous_memory_workflow"]
+            or not integrated["unsupported_draft_caught"]
+            or integrated["reflection_sha256"] != live_reflection["reflection_sha256"]
+        ):
+            raise RuntimeError(
+                "Session 23 needs matching two-source and unsupported-draft evidence"
+            )
+        evidence["scripted_reflection"] = integrated
+        evidence["live_reflection"] = live_reflection
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -839,6 +883,21 @@ def complete(
             "src/copilot/ui/employee_memory.py",
             "tests/test_employee_memory.py",
         ]
+    if number == 23:
+        paths = [
+            "docs/IMPLEMENTATION_STATUS.md",
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/23-agentic-rag-and-reflection",
+            "sessions/implementation_manifest.json",
+            "src/copilot/agents/verify_onboarding.py",
+            "src/copilot/agents/verify_reflection.py",
+            "src/copilot/api/app.py",
+            "src/copilot/api/reflection.py",
+            "src/copilot/cli.py",
+            "src/copilot/rag/reflection.py",
+            "tests/test_reflection.py",
+        ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")
     git("add", "--", *paths)
@@ -870,6 +929,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--diagnostic-evaluation", type=Path, help="Session 19 live diagnostic report"
     )
+    parser.add_argument("--reflection-evaluation", type=Path, help="Session 23 live model report")
     options = parser.parse_args()
     raise SystemExit(
         complete(
@@ -879,5 +939,6 @@ if __name__ == "__main__":
             evaluation_dataset=options.evaluation_dataset,
             tool_evaluation=options.tool_evaluation,
             diagnostic_evaluation=options.diagnostic_evaluation,
+            reflection_evaluation=options.reflection_evaluation,
         )
     )
