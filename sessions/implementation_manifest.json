@@ -630,7 +630,7 @@
     {
       "session": 21,
       "status": "implemented",
-      "completion_state": "verified_awaiting_commit",
+      "completion_state": "verified_committed",
       "starter": "sessions/21-planning-and-task-decomposition/starter",
       "solution": "sessions/21-planning-and-task-decomposition/solution",
       "previous_tests": [
@@ -663,7 +663,9 @@
       ],
       "default_command": [
         "plan-verify"
-      ]
+      ],
+      "completion_commit": "19f1b087873fb879d9cca4f9e2d73445dfcda62e",
+      "completion_evidence": "sessions/21-planning-and-task-decomposition/verification/runtime-gate.json"
     },
     {
       "session": 22,
