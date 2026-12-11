@@ -21,6 +21,34 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** The loopback verifier uses scripted decisions. The paid comparison is a separate exercise.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline.
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 19
+python scripts/session.py test 19
+python -m json.tool reports/cohort/session-19/solution/react-verify.json
+python scripts/session.py test 19 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 19 --variant starter
+python scripts/session.py run 19 --variant starter
+python -m copilot react-verify
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The PowerShell
+inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -41,6 +69,8 @@ $r | Select-Object tickets_written, paid_calls
 ```
 
 The normal path reads the device, incident and KB, then cites `KB-1054`. The repeated-decision fixture stops at the step limit.
+
+**Observed example.** The archived loopback diagnostic returned `trajectory.status: suggested_fixes` and `tickets_written: 0`.
 
 ## 3. Run the learner's tests
 
@@ -67,6 +97,20 @@ from Step 3. Use the reference links to compare one function at a time.
 | 2 | `agents/diagnostics.py` **new** · [reference](solution/src/copilot/agents/diagnostics.py) | Wire asset, incident and KB lookups, and preserve observations in the result. |
 | 3 | [api/app.py](starter/src/copilot/api/app.py) · [reference](solution/src/copilot/api/app.py) | Invoke the diagnostic loop from the authenticated slow-laptop route. |
 | 4 | `agents/verify_react.py` **new** · [reference](solution/src/copilot/agents/verify_react.py) | Exercise the expected trajectory and the repeated-decision escalation. |
+
+Bring forward your results from the [previous session](../18-tool-calling-and-structured-output/RUNBOOK.md)
+and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "/dev/null" "sessions/19-the-agent-loop-written-by-hand/solution/src/copilot/agents/react.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

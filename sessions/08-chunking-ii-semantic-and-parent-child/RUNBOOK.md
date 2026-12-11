@@ -26,6 +26,37 @@ Set `$py` again whenever you open a new terminal.
 & $py -m copilot rag-model-prepare
 ```
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python -m pip install -e ".[rag-local]"
+python -m copilot rag-model-prepare
+python scripts/session.py run 8
+python scripts/session.py test 8
+python -m json.tool reports/cohort/session-08/solution/rag-benchmark.json
+python scripts/session.py test 8 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 8 --variant starter
+python scripts/session.py run 8 --variant starter
+python -m copilot rag-benchmark
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -45,6 +76,8 @@ $r.strategies | ConvertTo-Json -Depth 5
 ```
 
 The report contains fixed, recursive, semantic, and parent-child results. Interpret Recall@5 with the recorded label status.
+
+**Observed example.** The archived local benchmark reported four strategies: fixed, recursive, semantic and parent-child.
 
 ## 3. Run the learner's tests
 
@@ -71,6 +104,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 2 | [rag/chunking.py](starter/src/copilot/rag/chunking.py) · [reference](solution/src/copilot/rag/chunking.py) | Split across topic changes using adjacent paragraph similarity. Retain parent references in child chunks. |
 | 3 | [rag/chunking.py](starter/src/copilot/rag/chunking.py) · [reference](solution/src/copilot/rag/chunking.py) | Check that multiple children from one source can map back to the same parent. |
 | 4 | [cli.py](starter/src/copilot/cli.py) · [reference](solution/src/copilot/cli.py) | Compare the four strategies against the same questions and avoid double-counting a source. |
+
+Bring forward your results from the [previous session](../07-chunking-i-fixed-and-recursive/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "/dev/null" "sessions/08-chunking-ii-semantic-and-parent-child/solution/src/copilot/rag/semantic_encoder.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

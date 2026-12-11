@@ -25,6 +25,35 @@ Set `$py` again whenever you open a new terminal.
 Get-Item evals/rag_session15_reviewed.jsonl
 ```
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline.
+
+```bash
+source .venv/bin/activate
+python --version
+ls evals/rag_session15_reviewed.jsonl
+python scripts/session.py run 15
+python scripts/session.py test 15
+python -m json.tool reports/cohort/session-15/solution/rag-evaluate.json
+python scripts/session.py test 15 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 15 --variant starter
+python scripts/session.py run 15 --variant starter
+python -m copilot rag-evaluate
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The PowerShell
+inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -45,6 +74,8 @@ $r.failure_examples | Select-Object -First 2 | ConvertTo-Json -Depth 5
 ```
 
 Look for Recall@5, context precision, faithfulness and relevance for both splits. Check source coverage when interpreting a difference.
+
+**Observed example.** The archived local evaluation reported 100 reviewed cases, including 10 unanswerable cases, and `provider_calls: 0`.
 
 ## 3. Run the learner's tests
 
@@ -70,6 +101,20 @@ from Step 3. Use the reference links to compare one function at a time.
 | 1 | [rag/loaders.py](starter/src/copilot/rag/loaders.py) · [reference](solution/src/copilot/rag/loaders.py) | Preserve permission and platform metadata consistently across pipelines. |
 | 2 | `rag/evaluation.py` **new** · [reference](solution/src/copilot/rag/evaluation.py) | Load and validate cases with their split, relevant sources and reference evidence. Distinguish answerable cases from abstention cases. |
 | 3 | `rag/evaluation.py` **new** · [reference](solution/src/copilot/rag/evaluation.py) | Score cases, aggregate by split, calculate paired uncertainty, and save failure examples. |
+
+Bring forward your results from the [previous session](../14-grounded-prompting-with-citations/RUNBOOK.md)
+and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/15-rag-evaluation/starter/src/copilot/rag/loaders.py" "sessions/15-rag-evaluation/solution/src/copilot/rag/loaders.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

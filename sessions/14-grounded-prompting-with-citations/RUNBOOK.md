@@ -21,6 +21,35 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Use the offline verifier first. The separate live run requires an approved model and spending limit.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 14
+python scripts/session.py test 14
+python -m json.tool reports/cohort/session-14/solution/rag-grounded-verify.json
+python scripts/session.py test 14 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 14 --variant starter
+python scripts/session.py run 14 --variant starter
+python -m copilot rag-grounded-verify
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -40,6 +69,8 @@ $r.cases | ConvertTo-Json -Depth 5
 ```
 
 Inspect both VPN citation outcomes and the unknown-policy abstention. Record whether the report covers a fixture or live generation.
+
+**Observed example.** The archived offline fixture cited `KB-1017` for Mac VPN and returned `abstained: true` for the unsupported policy.
 
 ## 3. Run the learner's tests
 
@@ -68,6 +99,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 4 | [llm/client.py](starter/src/copilot/llm/client.py) · [reference](solution/src/copilot/llm/client.py) | Apply the approved request settings and bounded model behavior. |
 
 For additional wiring, see [config.py](solution/src/copilot/config.py), [rag/pipeline.py](solution/src/copilot/rag/pipeline.py), [rag/prompts/grounded-v2.md](solution/src/copilot/rag/prompts/grounded-v2.md), [cli.py](solution/src/copilot/cli.py), [rag/cli.py](solution/src/copilot/rag/cli.py).
+
+Bring forward your results from the [previous session](../13-reranking-and-query-rewriting/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "/dev/null" "sessions/14-grounded-prompting-with-citations/solution/src/copilot/rag/prompts/grounded-v3.md"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

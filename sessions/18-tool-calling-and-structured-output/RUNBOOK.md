@@ -21,6 +21,34 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Use the local HTTP verifier first. Its fixtures distinguish employee and analyst permissions.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline.
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 18
+python scripts/session.py test 18
+python -m json.tool reports/cohort/session-18/solution/tools-verify.json
+python scripts/session.py test 18 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 18 --variant starter
+python scripts/session.py run 18 --variant starter
+python -m copilot tools-verify
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The PowerShell
+inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -41,6 +69,8 @@ $r.ticket | ConvertTo-Json -Depth 5
 ```
 
 Inspect which inputs passed and which were rejected, then check the persisted ticket and replay outcome.
+
+**Observed example.** The archived loopback tool check returned `search_documents: ["KB-1017"]` and `paid_calls: 0`.
 
 ## 3. Run the learner's tests
 
@@ -69,6 +99,20 @@ from Step 3. Use the reference links to compare one function at a time.
 | 4 | `llm/service_desk.py` **new** · [reference](solution/src/copilot/llm/service_desk.py) | Validate the proposed structured result and constrain schema repair to the lesson's allowed attempt. |
 
 For additional wiring, see [api/app.py](solution/src/copilot/api/app.py), [llm/client.py](solution/src/copilot/llm/client.py), [tools/password_reset.py](solution/src/copilot/tools/password_reset.py), [tools/verify_workflow.py](solution/src/copilot/tools/verify_workflow.py), [tools/directory.py](solution/src/copilot/tools/directory.py), [tools/verify_tools.py](solution/src/copilot/tools/verify_tools.py).
+
+Bring forward your results from the [previous session](../17-agents-versus-workflows/RUNBOOK.md)
+and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/18-tool-calling-and-structured-output/starter/src/copilot/tools/ticketing.py" "sessions/18-tool-calling-and-structured-output/solution/src/copilot/tools/ticketing.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

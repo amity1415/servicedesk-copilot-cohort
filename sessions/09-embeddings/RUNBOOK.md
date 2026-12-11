@@ -27,6 +27,38 @@ Set `$py` again whenever you open a new terminal.
 & $py -m copilot rag-embedding-model-prepare
 ```
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python -m pip install -e ".[rag-local]"
+python -m copilot rag-model-prepare
+python -m copilot rag-embedding-model-prepare
+python scripts/session.py run 9
+python scripts/session.py test 9
+python -m json.tool reports/cohort/session-09/solution/rag-embedding-compare.json
+python scripts/session.py test 9 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 9 --variant starter
+python scripts/session.py run 9 --variant starter
+python -m copilot rag-embedding-compare
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -46,6 +78,8 @@ $r.models | ConvertTo-Json -Depth 5
 ```
 
 Inspect model identity and retrieval measurements. Compare an exact-code query as well as a paraphrase.
+
+**Observed example.** The archived local comparison reported `mode: local-neural-retrieval-comparison` and `question_count: 20`.
 
 ## 3. Run the learner's tests
 
@@ -74,6 +108,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 4 | [rag/cli.py](starter/src/copilot/rag/cli.py) · [reference](solution/src/copilot/rag/cli.py) | Expose model preparation and comparison. |
 
 For additional wiring, see [cli.py](solution/src/copilot/cli.py).
+
+Bring forward your results from the [previous session](../08-chunking-ii-semantic-and-parent-child/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/09-embeddings/starter/src/copilot/rag/semantic_encoder.py" "sessions/09-embeddings/solution/src/copilot/rag/semantic_encoder.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

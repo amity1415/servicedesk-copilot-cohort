@@ -21,6 +21,35 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Use the `course` extra for the PDF and Word parsers. The source documents are in `data`.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 6
+python scripts/session.py test 6
+python -m json.tool reports/cohort/session-06/solution/rag-ingest.json
+python scripts/session.py test 6 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 6 --variant starter
+python scripts/session.py run 6 --variant starter
+python -m copilot rag-ingest
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -41,6 +70,8 @@ Get-ChildItem 'reports/cohort/session-06/solution' -File | Select-Object Name
 ```
 
 The first pass parses sources. The repeat pass should report zero changes when the inputs are unchanged.
+
+**Observed example.** The local ingest reported `documents: 150` on both runs. The first had `changed: 150` and the repeat had `changed: 0`.
 
 ## 3. Run the learner's tests
 
@@ -67,6 +98,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 2 | [rag/loaders.py](starter/src/copilot/rag/loaders.py) · [reference](solution/src/copilot/rag/loaders.py) | Read PDF layout and Word paragraphs and tables. Normalize the outputs to the shared document shape. |
 | 3 | [rag/loaders.py](starter/src/copilot/rag/loaders.py) · [reference](solution/src/copilot/rag/loaders.py) | Use content hashes to distinguish unchanged, changed, removed, and skipped inputs. |
 | 4 | [cli.py](starter/src/copilot/cli.py) · [reference](solution/src/copilot/cli.py) | Expose the ingestion experiment and write the manifest and report. |
+
+Bring forward your results from the [previous session](../05-why-rag-and-a-naive-baseline/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/06-document-ingestion-and-parsing/starter/src/copilot/rag/loaders.py" "sessions/06-document-ingestion-and-parsing/solution/src/copilot/rag/loaders.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

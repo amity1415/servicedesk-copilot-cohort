@@ -28,6 +28,39 @@ docker compose exec -T db pg_isready -U copilot -d copilot
 & $py -m copilot rag-model-prepare
 ```
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python -m pip install -e ".[rag-local,postgres]"
+docker compose up -d --wait db
+docker compose exec -T db pg_isready -U copilot -d copilot
+python -m copilot rag-model-prepare
+python scripts/session.py run 10
+python scripts/session.py test 10
+python -m json.tool reports/cohort/session-10/solution/rag-postgres-verify.json
+python scripts/session.py test 10 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 10 --variant starter
+python scripts/session.py run 10 --variant starter
+python -m copilot rag-postgres-verify
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -47,6 +80,8 @@ $r | Select-Object exact_top5_chunk_ids, approximate_top5_chunk_ids, top5_overla
 ```
 
 Check the database version, vector dimension, retrieved sources, rollback result, and withdrawal result.
+
+**Observed example.** The archived PostgreSQL run reported `dimension: 384`, `published_chunks: 209` and `KB-1017` as the first search result.
 
 ## 3. Run the learner's tests
 
@@ -75,6 +110,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 4 | `rag/postgres_benchmark.py` **new** · [reference](solution/src/copilot/rag/postgres_benchmark.py) | Use the isolated verifier state to test retrieval, failure rollback, and withdrawal. |
 
 For additional wiring, see [cli.py](solution/src/copilot/cli.py), [rag/cli.py](solution/src/copilot/rag/cli.py).
+
+Bring forward your results from the [previous session](../09-embeddings/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "/dev/null" "sessions/10-vector-database-and-indexing/solution/src/copilot/rag/postgres_index.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

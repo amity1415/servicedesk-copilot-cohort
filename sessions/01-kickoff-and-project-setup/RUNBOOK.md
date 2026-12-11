@@ -21,6 +21,33 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** A Git checkout and the base course Python install. The ticket export is supplied.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 1
+python scripts/session.py test 1
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 1 --variant starter
+python scripts/session.py run 1 --variant starter
+python -m copilot tickets-stats
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -39,6 +66,8 @@ Get-Content data/tickets/historical_tickets.jsonl -TotalCount 2
 ```
 
 The completed solution prints 5,000 tickets, including 850 Network & VPN tickets, and passes 17 tests. The priority command groups the same records by a different field.
+
+**Observed example.** The local run printed `5000 tickets by category` and `Network & VPN: 850`.
 
 ## 3. Run the learner's tests
 
@@ -63,6 +92,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 1 | [tickets.py](starter/src/copilot/tickets.py) · [reference](solution/src/copilot/tickets.py) | Implement `iter_tickets`. Open UTF-8, skip blank lines, validate each record, and attach the filename and line number to malformed-record errors. |
 | 2 | [tickets.py](starter/src/copilot/tickets.py) · [reference](solution/src/copilot/tickets.py) | Implement `count_by`. Check the field against `COUNTABLE_FIELDS`, then count each value. |
 | 3 | [logging_setup.py](starter/src/copilot/logging_setup.py) · [reference](solution/src/copilot/logging_setup.py) | Implement `configure_logging`. Apply the selected format and level, retain request IDs, and avoid duplicate handlers. |
+
+This lesson establishes the baseline for the following sessions.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/01-kickoff-and-project-setup/starter/src/copilot/tickets.py" "sessions/01-kickoff-and-project-setup/solution/src/copilot/tickets.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

@@ -21,6 +21,34 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Use the base install with FastAPI, Uvicorn, and Streamlit. The verifier starts its own loopback API.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline.
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 16
+python scripts/session.py test 16
+python -m json.tool reports/cohort/session-16/solution/rag-http-verify.json
+python scripts/session.py test 16 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 16 --variant starter
+python scripts/session.py run 16 --variant starter
+python -m copilot rag-http-verify
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The PowerShell
+inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -41,6 +69,8 @@ $r.ui | ConvertTo-Json -Depth 5
 ```
 
 Check basic readiness, permissions and the UI walkthrough for Mac VPN and Windows 809 with its follow-up.
+
+**Observed example.** The archived loopback service reported health `status: ok`, `mode: tfidf-vector-extractive` and `documents: 209`.
 
 ## 3. Run the learner's tests
 
@@ -69,6 +99,20 @@ from Step 3. Use the reference links to compare one function at a time.
 | 4 | `api/verify.py` **new** · [reference](solution/src/copilot/api/verify.py) | Exercise the loopback requests and the browser test harness using the seeded personas. |
 
 For additional wiring, see [ui/chat.py](solution/src/copilot/ui/chat.py).
+
+Bring forward your results from the [previous session](../15-rag-evaluation/RUNBOOK.md)
+and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "/dev/null" "sessions/16-rag-as-a-fastapi-service/solution/src/copilot/api/http.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.
@@ -123,6 +167,29 @@ Leave Terminal A running. In **Terminal B**, change to the folder printed by
 Set-Location 'YOUR_EXPORTED_PATH'
 Invoke-RestMethod http://127.0.0.1:8082/health
 .\.venv\Scripts\python.exe -m streamlit run src/copilot/ui/chat.py
+```
+
+**macOS Terminal A.** From the repository root with the course environment
+activated, export the starter and start its API.
+
+```bash
+learner=".work/session-16-$(uuidgen)"
+python scripts/session.py export 16 --variant starter --out "$learner"
+cd "$learner"
+pwd
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+export COPILOT_AUTH_TOKENS='{"course-mac":"E1261","course-windows":"E1068"}'
+.venv/bin/python -m copilot serve --host 127.0.0.1 --port 8082
+```
+
+**macOS Terminal B.** Replace `YOUR_EXPORTED_PATH` with the path printed by
+`pwd` in Terminal A.
+
+```bash
+cd 'YOUR_EXPORTED_PATH'
+curl --fail --silent --show-error http://127.0.0.1:8082/health
+.venv/bin/python -m streamlit run src/copilot/ui/chat.py
 ```
 
 1. Open `http://localhost:8501`. Set **API URL** to

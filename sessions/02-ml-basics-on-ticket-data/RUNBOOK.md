@@ -21,6 +21,35 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Use the `course` extra and the supplied historical ticket data.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 2
+python scripts/session.py test 2
+python -m json.tool reports/cohort/session-02/solution/ml.json
+python scripts/session.py test 2 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 2 --variant starter
+python scripts/session.py run 2 --variant starter
+python -m copilot train
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -42,6 +71,8 @@ $r.models.'category:logistic'.metrics.'macro avg'
 ```
 
 The verified split has 3,894 training and 1,106 held-out tickets with zero group overlap. The reference passes 21 tests. Security and P1 were the weakest classes in the training run.
+
+**Observed example.** The local report recorded `train: 3894` and `test: 1106`, with category and priority logistic models.
 
 ## 3. Run the learner's tests
 
@@ -69,6 +100,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 3 | [ml/train.py](starter/src/copilot/ml/train.py) · [reference](solution/src/copilot/ml/train.py) | Implement `features`. Fit TF-IDF on the training text, then use the fitted object to transform the held-out text. |
 | 4 | [ml/train.py](starter/src/copilot/ml/train.py) · [reference](solution/src/copilot/ml/train.py) | Train both models, save metrics and labelled confusion matrices, and add training cluster terms. |
 | 5 | [cli.py](starter/src/copilot/cli.py) · [reference](solution/src/copilot/cli.py) | Connect `train` to the training function and print its report path. |
+
+Bring forward your results from the [previous session](../01-kickoff-and-project-setup/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/02-ml-basics-on-ticket-data/starter/src/copilot/ml/train.py" "sessions/02-ml-basics-on-ticket-data/solution/src/copilot/ml/train.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

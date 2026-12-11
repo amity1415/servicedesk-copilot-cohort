@@ -27,6 +27,37 @@ docker compose up -d --wait db
 docker compose exec -T db pg_isready -U copilot -d copilot
 ```
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline.
+
+```bash
+source .venv/bin/activate
+python --version
+python -m pip install -e ".[agents,postgres]"
+docker compose up -d --wait db
+docker compose exec -T db pg_isready -U copilot -d copilot
+python scripts/session.py run 20
+python scripts/session.py test 20
+python -m json.tool reports/cohort/session-20/solution/graph-verify.json
+python scripts/session.py test 20 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 20 --variant starter
+python scripts/session.py run 20 --variant starter
+python -m copilot graph-verify
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The PowerShell
+inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -46,6 +77,8 @@ $r.observed | Select-Object schema, process_ids
 ```
 
 The first process pauses after `get_assets`. A different employee receives 403. The owner resumes with `check_service_status` and `search_kb`, and repeated ticket creation returns the same ticket.
+
+**Observed example.** The archived PostgreSQL graph result reported `initial_tools: ["get_assets"]` and `foreign_resume_status: 403`.
 
 ## 3. Run the learner's tests
 
@@ -74,6 +107,20 @@ from Step 3. Use the reference links to compare one function at a time.
 | 4 | `agents/verify_graph.py` **new** · [reference](solution/src/copilot/agents/verify_graph.py) | Verify checkpoint persistence across separate API processes, owner-only resume, and single-ticket replay. |
 
 For additional wiring, see [agents/diagnostics.py](solution/src/copilot/agents/diagnostics.py), [api/app.py](solution/src/copilot/api/app.py), [config.py](solution/src/copilot/config.py).
+
+Bring forward your results from the [previous session](../19-the-agent-loop-written-by-hand/RUNBOOK.md)
+and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "/dev/null" "sessions/20-langgraph-and-state-management/solution/src/copilot/agents/diagnostic_graph.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

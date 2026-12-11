@@ -26,6 +26,37 @@ Set `$py` again whenever you open a new terminal.
 & $py -m copilot rag-model-prepare
 ```
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python -m pip install -e ".[rag-local]"
+python -m copilot rag-model-prepare
+python scripts/session.py run 11
+python scripts/session.py test 11
+python -m json.tool reports/cohort/session-11/solution/rag-metadata-verify.json
+python scripts/session.py test 11 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 11 --variant starter
+python scripts/session.py run 11 --variant starter
+python -m copilot rag-metadata-verify
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -45,6 +76,8 @@ $r.scopes | ConvertTo-Json -Depth 6
 ```
 
 Compare allowed and excluded sources for the same question. The policy register governs which policy versions are current.
+
+**Observed example.** The archived metadata check reported `documents: 150` and included `KB-1017` in the `employee-macos` scope.
 
 ## 3. Run the learner's tests
 
@@ -72,6 +105,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 3 | [rag/cli.py](starter/src/copilot/rag/cli.py) · [reference](solution/src/copilot/rag/cli.py) | Expose the verifier and output scope details for review. |
 
 For additional wiring, see [cli.py](solution/src/copilot/cli.py).
+
+Bring forward your results from the [previous session](../10-vector-database-and-indexing/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/11-retrieval-and-metadata-filtering/starter/src/copilot/rag/loaders.py" "sessions/11-retrieval-and-metadata-filtering/solution/src/copilot/rag/loaders.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

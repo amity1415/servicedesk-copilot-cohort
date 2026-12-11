@@ -21,6 +21,35 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Use the local teaching corpus prepared in the ingestion lesson.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 7
+python scripts/session.py test 7
+python -m json.tool reports/cohort/session-07/solution/rag-chunks.json
+python scripts/session.py test 7 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 7 --variant starter
+python scripts/session.py run 7 --variant starter
+python -m copilot rag-chunks
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -43,6 +72,8 @@ Get-Content 'reports/cohort/session-07/solution/chunks.jsonl' -TotalCount 1
 ```
 
 Each strategy rewrites the same chunks inspection file. Read or save the first output before running the second strategy.
+
+**Observed example.** The local chunking report recorded `documents: 150`, `chunks: 209` and `strategy: recursive`.
 
 ## 3. Run the learner's tests
 
@@ -68,6 +99,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 1 | [rag/chunking.py](starter/src/copilot/rag/chunking.py) · [reference](solution/src/copilot/rag/chunking.py) | Implement fixed windows, validate size and overlap, and retain stable source IDs. |
 | 2 | [rag/chunking.py](starter/src/copilot/rag/chunking.py) · [reference](solution/src/copilot/rag/chunking.py) | Prefer text boundaries for the recursive strategy. Keep an oversized numbered step intact. |
 | 3 | [cli.py](starter/src/copilot/cli.py) · [reference](solution/src/copilot/cli.py) | Expose the strategy switch and write the chunk inspection records. |
+
+Bring forward your results from the [previous session](../06-document-ingestion-and-parsing/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/07-chunking-i-fixed-and-recursive/starter/src/copilot/rag/chunking.py" "sessions/07-chunking-i-fixed-and-recursive/solution/src/copilot/rag/chunking.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

@@ -21,6 +21,35 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Use the bundled `fixtures/rag-baseline` corpus. No model endpoint is needed.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 5
+python scripts/session.py test 5
+python -m json.tool reports/cohort/session-05/solution/rag-demo.json
+python scripts/session.py test 5 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 5 --variant starter
+python scripts/session.py run 5 --variant starter
+python -m copilot rag-demo
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -41,6 +70,8 @@ $r.citations | Select-Object document_id
 ```
 
 Inspect the 20-document fixture, the answer, and the cited document ID.
+
+**Observed example.** The local baseline returned `document_count: 20`, `abstained: false` and citation `KB-1017` for the Mac VPN question.
 
 ## 3. Run the learner's tests
 
@@ -67,6 +98,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 2 | [rag/service.py](starter/src/copilot/rag/service.py) · [reference](solution/src/copilot/rag/service.py) | Fit the lexical representation on the baseline documents, score the query, and assemble an answer with citations from retrieved chunks. |
 | 3 | `rag/cli.py` **new** · [reference](solution/src/copilot/rag/cli.py) | Wire the baseline experiment and write the structured report. |
 | 4 | [cli.py](starter/src/copilot/cli.py) · [reference](solution/src/copilot/cli.py) | Register the retrieval subcommands. |
+
+Bring forward your results from the [previous session](../04-inference-parameters-and-the-first-llm-call/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/05-why-rag-and-a-naive-baseline/starter/src/copilot/rag/chunking.py" "sessions/05-why-rag-and-a-naive-baseline/solution/src/copilot/rag/chunking.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

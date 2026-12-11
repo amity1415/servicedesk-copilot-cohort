@@ -392,6 +392,30 @@ For a bad retrieval generation, revert the active generation/config and verify s
 
 ## Progressive implementation sequence
 
+### Learner materials required for every session
+
+Before marking a session complete, verify that its learner runbook includes:
+
+- [ ] From-checkout setup for Windows and macOS, including the working
+  directory, environment, dependencies, data, services and credential setup
+  required by the lesson.
+- [ ] A cumulative starter, a complete solution and a runnable reference.
+  Identify what carries forward from the previous lesson and show the
+  inherited passing checks. Session 01 establishes the baseline.
+- [ ] Ordered implementation steps with exact file paths, the behavior to
+  implement and links or source diffs learners can follow line by line.
+  Show how to reproduce the starter failure for the new behavior.
+- [ ] Commands to finish the lesson, run the learner's tests and exercise the
+  integrated feature. Spell out the success criteria and how to save evidence.
+- [ ] An example of successful output from an observed run, with the command
+  that produces it and the report, UI or persisted state to inspect. Label
+  fixture, local, and live output according to how it was obtained.
+
+Apply this checklist to Sessions 01–40 as they ship. Keep the
+[completion policy](../SESSION_COMPLETION_POLICY.md) and the
+[Sessions 01–20 audit](LEARNER_MATERIALS_AUDIT.md) alongside it. Record
+documentation coverage separately from runtime and live acceptance.
+
 ### Session integration and runtime acceptance
 
 Each session increment ships in both the standalone cumulative session solution

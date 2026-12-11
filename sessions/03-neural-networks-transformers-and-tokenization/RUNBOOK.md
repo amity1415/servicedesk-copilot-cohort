@@ -21,6 +21,35 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** The `course` extra supplies the libraries. The tokenizer may download its public encoding cache on first use.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 3
+python scripts/session.py test 3
+python -m json.tool reports/cohort/session-03/solution/ml.json
+python scripts/session.py test 3 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 3 --variant starter
+python scripts/session.py run 3 --variant starter
+python -m copilot compare
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -44,6 +73,8 @@ $t.identifier_examples
 ```
 
 Compare the logistic and MLP rows on the same split. Inspect the encoding and identifier examples. Cost requires explicit rates.
+
+**Observed example.** The local comparison recorded `train: 3894` and `test: 1106`, with logistic and MLP models for both labels.
 
 ## 3. Run the learner's tests
 
@@ -70,6 +101,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 2 | [ml/token_report.py](starter/src/copilot/ml/token_report.py) · [reference](solution/src/copilot/ml/token_report.py) | Use a named encoding, count tokens in tickets and articles, and show VPN error or KB identifier examples. |
 | 3 | [ml/token_report.py](starter/src/copilot/ml/token_report.py) · [reference](solution/src/copilot/ml/token_report.py) | Support price inputs for input and output tokens. Preserve an unknown estimate when rates are absent. |
 | 4 | [cli.py](starter/src/copilot/cli.py) · [reference](solution/src/copilot/cli.py) | Wire `compare` and `token-report` to their modules. |
+
+Bring forward your results from the [previous session](../02-ml-basics-on-ticket-data/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/03-neural-networks-transformers-and-tokenization/starter/src/copilot/ml/train.py" "sessions/03-neural-networks-transformers-and-tokenization/solution/src/copilot/ml/train.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

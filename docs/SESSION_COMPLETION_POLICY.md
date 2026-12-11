@@ -93,6 +93,8 @@ another write. The inherited reflection route must still cite both VPN sources.
 
 ## Learner materials
 
+Use the [engineering design checklist](engineering-design/DESIGN.md#learner-materials-required-for-every-session) to review each session.
+
 Each completed increment includes its cumulative starter and solution, a
 runnable reference, Windows and macOS environment commands, a line-by-line
 guide to the changed behavior, and a sample drawn from observed output.

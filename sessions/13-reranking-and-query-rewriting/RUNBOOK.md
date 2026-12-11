@@ -29,6 +29,40 @@ docker compose exec -T db pg_isready -U copilot -d copilot
 & $py -m copilot rag-reranker-prepare
 ```
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python -m pip install -e ".[rag-local,postgres]"
+docker compose up -d --wait db
+docker compose exec -T db pg_isready -U copilot -d copilot
+python -m copilot rag-model-prepare
+python -m copilot rag-reranker-prepare
+python scripts/session.py run 13
+python scripts/session.py test 13
+python -m json.tool reports/cohort/session-13/solution/rag-rerank-compare.json
+python scripts/session.py test 13 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 13 --variant starter
+python scripts/session.py run 13 --variant starter
+python -m copilot rag-rerank-compare
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -48,6 +82,8 @@ $r.rankings | ConvertTo-Json -Depth 5
 ```
 
 Look at both measured retrieval quality and p95 latency before choosing whether to enable the reranker.
+
+**Observed example.** The archived local reranking comparison reported `mode: local-reranking-comparison` and `question_count: 20`.
 
 ## 3. Run the learner's tests
 
@@ -76,6 +112,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 4 | `rag/reranker_benchmark.py` **new** · [reference](solution/src/copilot/rag/reranker_benchmark.py) | Compare hybrid and reranked hybrid on identical cases. |
 
 For additional wiring, see [rag/semantic_encoder.py](solution/src/copilot/rag/semantic_encoder.py), [cli.py](solution/src/copilot/cli.py), [rag/cli.py](solution/src/copilot/rag/cli.py).
+
+Bring forward your results from the [previous session](../12-hybrid-search/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "/dev/null" "sessions/13-reranking-and-query-rewriting/solution/src/copilot/rag/query.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.

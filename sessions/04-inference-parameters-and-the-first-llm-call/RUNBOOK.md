@@ -21,6 +21,35 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Run the supplied offline HTTP fixture first. A live comparison requires approved provider access and budget.
 
+### macOS terminal
+
+Open the checkout in VS Code. In a terminal at the repository root, follow the
+[macOS installation steps](../00-software-installation/RUNBOOK-MACOS.md) if
+you still need to create the environment. Run these commands to prepare the
+lesson, check the finished example and verify the inherited baseline (when
+applicable).
+
+```bash
+source .venv/bin/activate
+python --version
+python scripts/session.py run 4
+python scripts/session.py test 4
+python -m json.tool reports/cohort/session-04/solution/llm-smoke.json
+python scripts/session.py test 4 --variant starter --previous-only
+```
+
+Before editing, run the first command below to see the expected starter
+failure for this lesson. After Step 4, rerun it and continue once it passes.
+
+```bash
+python scripts/session.py test 4 --variant starter
+python scripts/session.py run 4 --variant starter
+python -m copilot llm-smoke
+```
+
+Use Steps 2 and 5 below to identify the output to inspect. The optional
+PowerShell inspection commands display selected fields from the same output.
+
 ## 2. Run the finished example
 
 The first command runs the completed lesson. The second checks it with
@@ -40,6 +69,8 @@ $r.classification | ConvertTo-Json -Depth 5
 ```
 
 The fixture produces structured classification with zero paid calls. Live accuracy and cost remain unmeasured.
+
+**Observed example.** The local HTTP fixture returned `mode: offline_schema_fixture`, `paid_calls: 0`, and a `P3` Hardware & Devices classification.
 
 ## 3. Run the learner's tests
 
@@ -65,6 +96,19 @@ from Step 3. Use the reference links to compare one function at a time.
 | 1 | [llm/client.py](starter/src/copilot/llm/client.py) · [reference](solution/src/copilot/llm/client.py) | Read endpoint and model from settings. Set a timeout, retry transient responses within a limit, and record usage and elapsed time. |
 | 2 | [llm/classify.py](starter/src/copilot/llm/classify.py) · [reference](solution/src/copilot/llm/classify.py) | Validate the result and permit at most one repair attempt on schema failure. |
 | 3 | [cli.py](starter/src/copilot/cli.py) · [reference](solution/src/copilot/cli.py) | Connect the smoke command to the declared offline response fixture. |
+
+Bring forward your results from the [previous session](../03-neural-networks-transformers-and-tokenization/RUNBOOK.md) and confirm the inherited tests pass in Step 3.
+
+Follow the changed lines in the first reference file with this command from
+the repository root. For the remaining rows, substitute their file paths.
+Use `/dev/null` for a new file with no starter copy. Git exits with code 1
+when it finds differences.
+
+```text
+git diff --no-index -- "sessions/04-inference-parameters-and-the-first-llm-call/starter/src/copilot/llm/client.py" "sessions/04-inference-parameters-and-the-first-llm-call/solution/src/copilot/llm/client.py"
+```
+
+The [runnable reference script](reference.py) also accompanies this lesson.
 
 Follow the [numbered lab instructions](STEPS_TO_FOLLOW.md) for the deliberate
 failure exercise and full exit criteria.
