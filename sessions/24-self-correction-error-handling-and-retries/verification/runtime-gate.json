@@ -1,0 +1,146 @@
+{
+  "session": 24,
+  "verified_at_utc": "2026-12-11T14:28:12.283892+00:00",
+  "source_state": "0d32b91fbdc382c2ab1ef409a67716750ff4e654",
+  "checks": [
+    {
+      "name": "session-tests",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "24"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "106194d44b683958bbf138d9f5f2c7d196e448659b6cbbea67f088768695af0d"
+    },
+    {
+      "name": "main-tests",
+      "command": [
+        "-m",
+        "pytest",
+        "--tb=short",
+        "--basetemp=.work/pytest-gate-683f7b0f2d3a434e8bb5391ff1de6074"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "da41703abbc3ad978dbbc4dbe90da915e59741c1db0a5964b8233375f95a6cd9"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "c5c7b57f2f256f23ceee1cf49423676109ee457f58bdc97bd6dfed99aeae2ea7"
+    },
+    {
+      "name": "session-run",
+      "command": [
+        "scripts/session.py",
+        "run",
+        "24"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "6770d1b781d2658641b878cb43b83d3f80df3c7de6f600b8359c5c270c43a8af"
+    },
+    {
+      "name": "main-run",
+      "command": [
+        "-m",
+        "copilot",
+        "retry-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "e2203b2c912b6cc279941cad323dd41ad169c3acf230524eacebc693f536cdab"
+    },
+    {
+      "name": "starter-inherited",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "24",
+        "--variant",
+        "starter",
+        "--previous-only"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "acfdc6bcfea04d38e19cfdc55efdb4c85804be27a60576761a638f69712783d9"
+    },
+    {
+      "name": "starter-new",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "24",
+        "--variant",
+        "starter"
+      ],
+      "exit_code": 1,
+      "expected_failure": true,
+      "output_sha256": "6e6858abf6d36cffa48a696c3d77fd1f0b568eec42a5264bd0fabeca32c32ce3"
+    },
+    {
+      "name": "course-check",
+      "command": [
+        "scripts/check_course.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "1f346c19de1390fbb72e3d29d316a6abce56d94435421a161c96a19477fe2157"
+    }
+  ],
+  "runtime_scope": "actual session source and integrated main application",
+  "paid_calls": 0,
+  "ticket_faults": {
+    "mode": "live-loopback-ticket-faults",
+    "fault_matrix": {
+      "commit_then_timeout": {
+        "status": "ticket_created",
+        "persisted_new_tickets": 1,
+        "attempts": 2,
+        "idempotent_replay_response": true
+      },
+      "503": {
+        "category": "transient_http",
+        "attempts": 3,
+        "write_may_have_committed": false,
+        "next_action": "escalate"
+      },
+      "429": {
+        "category": "rate_limited",
+        "attempts": 1,
+        "write_may_have_committed": false,
+        "next_action": "escalate"
+      }
+    },
+    "same_ticket_after_restart": true,
+    "duplicates": 0,
+    "stored_intents": 3,
+    "previous_reflection_documents": [
+      "KB-1017",
+      "POL-006_v1.4"
+    ],
+    "paid_calls": 0
+  }
+}

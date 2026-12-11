@@ -10,6 +10,7 @@ from pathlib import Path
 import httpx
 import yaml
 
+from copilot.tools.ticket_retry import TicketIntentConflict, TicketRetryExhausted
 from copilot.tools.ticketing import TicketDraft
 
 log = logging.getLogger(__name__)
@@ -71,6 +72,22 @@ def open_password_reset_ticket(actor: str, thread: str, ticketing) -> dict:
         digest = hashlib.sha256(f"{actor}\0{thread}".encode()).hexdigest()
         try:
             ticket = ticketing.create(actor, draft, f"password-reset:{digest}")
+        except TicketIntentConflict:
+            return {
+                "answer": "A support analyst should reconcile this ticket intent.",
+                "status": "ticket_unavailable",
+                "steps": steps,
+                "tool_error": {"category": "intent_conflict", "next_action": "escalate"},
+            }
+        except TicketRetryExhausted as error:
+            return {
+                "answer": (
+                    "I could not confirm a ticket. A support analyst should reconcile this request."
+                ),
+                "status": "ticket_unavailable",
+                "steps": steps,
+                "tool_error": error.details,
+            }
         except httpx.HTTPError as exc:
             log.warning("Password reset ticketing call failed (%s)", type(exc).__name__)
         else:

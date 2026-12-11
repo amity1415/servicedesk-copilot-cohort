@@ -80,6 +80,10 @@ Session 23 implements an opt-in two-source reflection endpoint. The scripted
 verification rejects an unsupported draft, retries once, and retains the
 Session 22 memory behavior. Live provider quality and review overhead are pending.
 
+Session 24 adds persisted ticket intent fingerprints, bounded retries and
+structured escalation. The runtime gate checks a real ticketing mock timeout
+after commit, 503 and 429 responses, and the inherited Session 23 reflection.
+
 ## Validated cumulative RAG batch, sessions 05–08
 
 Implemented in both the integrated application and independent cumulative session

@@ -15,6 +15,7 @@ from copilot.tools.service_desk import (
     ServiceDeskTools,
     TicketingUnavailable,
 )
+from copilot.tools.ticket_retry import TicketIntentConflict, TicketRetryExhausted
 
 
 def register_tools(app: FastAPI, tools: ServiceDeskTools, identify) -> None:
@@ -41,6 +42,10 @@ def register_tools(app: FastAPI, tools: ServiceDeskTools, identify) -> None:
             raise HTTPException(400, str(exc)) from exc
         except TicketingUnavailable as exc:
             raise HTTPException(503, "ticketing service is unavailable") from exc
+        except TicketIntentConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except TicketRetryExhausted as exc:
+            raise HTTPException(503, exc.details) from exc
         except httpx.HTTPStatusError as exc:
             error = {
                 404: "ticket was not found",

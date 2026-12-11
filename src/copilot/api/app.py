@@ -55,6 +55,8 @@ def create_app(
     reflection_client=None,
 ) -> FastAPI:
     configured = configured_tokens(tokens)
+    if isinstance(ticketing, TicketingClient) and ticketing.intent_database is None:
+        ticketing.intent_database = state
     runtime = Runtime(state, data)
     for employee_id in configured.values():
         runtime.employee(employee_id)

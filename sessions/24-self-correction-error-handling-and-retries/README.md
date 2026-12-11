@@ -27,3 +27,13 @@ Simulate commit followed by timeout and prove one ticket exists after retry. Cap
 ## Evidence and exit criteria
 
 Fault matrix with success or clean escalation and duplicate count zero. Record observed values, never desired target values. Complete [STEPS_TO_FOLLOW.md](STEPS_TO_FOLLOW.md), then retain your implementation and evidence for the next session.
+
+
+## Cumulative runtime
+
+Run `python scripts/session.py run 24` and `python -m copilot retry-verify`.
+The verifier starts isolated Copilot and seeded ticketing services, observes a
+timeout after commit, and confirms a successful idempotent replay of the same
+ticket after restart. It also checks bounded 503 and rate-limit escalation and
+verifies the preceding session's two-source reflection with a scripted model.
+The fault matrix runs with zero paid calls.

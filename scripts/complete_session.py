@@ -144,7 +144,7 @@ def complete(
             raise RuntimeError("Session 23 requires measured reviewer usage on both sources")
     elif reflection_evaluation is not None:
         raise RuntimeError("Live reflection evidence applies to Session 23")
-    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23}:
+    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -192,6 +192,7 @@ def complete(
         21: "plan-verify",
         22: "memory-verify",
         23: "reflection-verify",
+        24: "retry-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -213,7 +214,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -614,6 +615,32 @@ def complete(
         evidence["scripted_reflection"] = integrated
         evidence["live_reflection"] = live_reflection
         evidence["paid_calls"] = live_reflection["model_calls"]
+    if number == 24:
+        integrated = json.loads(
+            (ROOT / "reports/integrated/agents/retry-verify.json").read_text(encoding="utf-8")
+        )
+        standalone = json.loads(
+            (ROOT / "reports/cohort/session-24/solution/retry-verify.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        faults = integrated["fault_matrix"]
+        if (
+            integrated != standalone
+            or integrated["mode"] != "live-loopback-ticket-faults"
+            or integrated["duplicates"] != 0
+            or not integrated["same_ticket_after_restart"]
+            or integrated["stored_intents"] != 3
+            or faults["commit_then_timeout"]["persisted_new_tickets"] != 1
+            or faults["commit_then_timeout"]["attempts"] != 2
+            or not faults["commit_then_timeout"]["idempotent_replay_response"]
+            or faults["503"]["attempts"] != 3
+            or faults["429"]["attempts"] != 1
+            or integrated["previous_reflection_documents"] != ["KB-1017", "POL-006_v1.4"]
+            or integrated["paid_calls"] != 0
+        ):
+            raise RuntimeError("Session 24 requires the matching real HTTP fault matrix")
+        evidence["ticket_faults"] = integrated
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -899,6 +926,22 @@ def complete(
             "src/copilot/cli.py",
             "src/copilot/rag/reflection.py",
             "tests/test_reflection.py",
+        ]
+    if number == 24:
+        paths = [
+            "docs/IMPLEMENTATION_STATUS.md",
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/24-self-correction-error-handling-and-retries",
+            "sessions/implementation_manifest.json",
+            "src/copilot/api/app.py",
+            "src/copilot/api/tools.py",
+            "src/copilot/cli.py",
+            "src/copilot/tools/password_reset.py",
+            "src/copilot/tools/ticket_retry.py",
+            "src/copilot/tools/ticketing.py",
+            "src/copilot/tools/verify_ticket_retry.py",
+            "tests/test_ticket_retry_budget.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

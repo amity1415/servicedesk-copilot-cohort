@@ -1,6 +1,5 @@
 """Bounded HTTP tool adapter; stable idempotency key survives retries."""
 
-import time
 from typing import Literal
 
 import httpx
@@ -9,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from copilot.llm.classify import Classification
 from copilot.logging_setup import request_id_var
 from copilot.telemetry import outbound_headers, traced
+from copilot.tools.ticket_retry import RetryBudget, create_ticket_with_retry, persist_intent
 
 AssignmentGroup = Literal[
     "Service Desk L1",
@@ -60,8 +60,10 @@ class TicketChanges(BaseModel):
 
 
 class TicketingClient:
-    def __init__(self, base_url: str, key: str, transport=None):
+    def __init__(self, base_url: str, key: str, transport=None, *, retry_budget=None):
         self.base_url, self.key, self.transport = base_url, key, transport
+        self.retry_budget = retry_budget or RetryBudget()
+        self.intent_database = None
 
     def headers(self) -> dict[str, str]:
         headers = {**outbound_headers(), "X-API-Key": self.key}
@@ -79,25 +81,10 @@ class TicketingClient:
             "priority": draft.priority,
             "assignment_group": draft.assignment_group,
         }
+        persist_intent(self.intent_database, idempotency_key, body)
         headers = {**self.headers(), "Idempotency-Key": idempotency_key}
-        with httpx.Client(base_url=self.base_url, timeout=5, transport=self.transport) as client:
-            for attempt in range(3):
-                try:
-                    response = client.post("/tickets", json=body, headers=headers)
-                    response.raise_for_status()
-                    return response.json()
-                except (httpx.TimeoutException, httpx.NetworkError, httpx.HTTPStatusError) as exc:
-                    if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code not in {
-                        429,
-                        502,
-                        503,
-                        504,
-                    }:
-                        raise
-                    if attempt == 2:
-                        raise
-                    time.sleep(0.1 * 2**attempt)
-        raise RuntimeError("unreachable")
+        with httpx.Client(base_url=self.base_url, transport=self.transport) as client:
+            return create_ticket_with_retry(client, body, headers, self.retry_budget)
 
     @traced("tool.update_ticket")
     def update(self, ticket_id: str, changes: TicketChanges) -> dict:
