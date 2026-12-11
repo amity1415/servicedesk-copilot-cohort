@@ -15,7 +15,7 @@ from copilot.rag.pipeline import Retriever
 from copilot.rag.query import rewrite
 from copilot.telemetry import traced
 from copilot.tools.password_reset import asks_for_password_reset, open_password_reset_ticket
-from copilot.tools.runtime import Runtime
+from copilot.tools.runtime import Runtime, finance_access, is_finance_access
 from copilot.tools.service_desk import ServiceDeskTools
 from copilot.tools.ticketing import TicketDraft, TicketingClient
 
@@ -50,24 +50,11 @@ class Engine:
                 "status": "blocked",
                 "steps": [],
             }
-        steps = []
         lower = query.lower()
         if asks_for_password_reset(query):
             result = open_password_reset_ticket(actor, thread, self.ticketing)
-        elif "access" in lower and ("finance" in lower or "finsight" in lower):
-            app = next(
-                a for a in self.runtime.rows("software_catalogue") if a["name"] == "FinSight"
-            )
-            steps.extend(["check_policy", "check_licences", "request_access"])
-            request = self.runtime.request_access(
-                actor, app["app_id"], f"{actor}:{thread}:FinSight"
-            )
-            result = {
-                "answer": "Access request recorded; waiting for the named manager's decision.",
-                "status": request["status"],
-                "request": request,
-                "steps": steps,
-            }
+        elif is_finance_access(query):
+            result = finance_access(self.runtime, actor, thread)
         elif "joiner" in lower:
             result = {
                 "answer": (

@@ -129,6 +129,10 @@ class Runtime(Directory):
                 else "pending"
             )
             db.execute("UPDATE requests SET status=? WHERE id=?", (status, request_id))
+            db.execute(
+                "INSERT INTO audit(actor,action,outcome,created) VALUES (?, 'decide_access', ?, ?)",
+                (actor, f"{request_id}:{decision}:{status}", datetime.now(UTC).isoformat()),
+            )
             return {"id": request_id, "status": status}
 
     def fulfil(self, actor: str, request_id: int) -> dict:
@@ -238,3 +242,19 @@ class Runtime(Directory):
                     )
                 ],
             }
+
+
+def is_finance_access(question: str) -> bool:
+    lower = question.lower()
+    return "access" in lower and ("finance" in lower or "finsight" in lower)
+
+
+def finance_access(runtime: Runtime, actor: str, thread: str) -> dict:
+    app = next(row for row in runtime.rows("software_catalogue") if row["name"] == "FinSight")
+    request = runtime.request_access(actor, app["app_id"], f"{actor}:{thread}:FinSight")
+    return {
+        "answer": "Access request recorded. Check its current approval status.",
+        "status": request["status"],
+        "request": request,
+        "steps": ["check_policy", "check_licences", "request_access"],
+    }

@@ -128,3 +128,9 @@ record verified per-session commits and checkpoint tags. This exception does not
 mark session 4's live-model gate complete or authorize an unvalidated later batch.
 The batch validator is `scripts/validate_rag_batch.py`; the original sequential
 gate remains fail-closed for sessions without an authorized batch definition.
+
+Session 25 runs `approval-verify` against fresh loopback APIs and local SQLite
+stores from both source trees. The reports must match on the two-approver
+transition, denied and rejected paths, replay, one durable grant, and the
+existing VPN citation. Its regression tests also race two requests for the last
+named seat. These checks use synthetic data and make zero paid provider calls.

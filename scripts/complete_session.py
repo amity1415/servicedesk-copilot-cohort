@@ -144,7 +144,7 @@ def complete(
             raise RuntimeError("Session 23 requires measured reviewer usage on both sources")
     elif reflection_evaluation is not None:
         raise RuntimeError("Live reflection evidence applies to Session 23")
-    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}:
+    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -193,6 +193,7 @@ def complete(
         22: "memory-verify",
         23: "reflection-verify",
         24: "retry-verify",
+        25: "approval-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -214,7 +215,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -248,7 +249,7 @@ def complete(
         output = (result.stdout or "") + (result.stderr or "")
         (logs / f"{label}.log").write_text(output, encoding="utf-8")
         expected_failure = label == "starter-new"
-        failure_count = 2 if number in {18, 19} else 1
+        failure_count = 2 if number in {18, 19, 25} else 1
         passed = (
             result.returncode == 1
             and re.search(rf"\b{failure_count} failed\b", output) is not None
@@ -641,6 +642,29 @@ def complete(
         ):
             raise RuntimeError("Session 24 requires the matching real HTTP fault matrix")
         evidence["ticket_faults"] = integrated
+    if number == 25:
+        integrated = json.loads(
+            (ROOT / "reports/integrated/agents/approval-verify.json").read_text(encoding="utf-8")
+        )
+        standalone = json.loads(
+            (ROOT / "reports/cohort/session-25/solution/approval-verify.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        if (
+            integrated != standalone
+            or integrated["mode"] != "live-loopback-local-approval"
+            or integrated["statuses"] != ["pending", "pending", "approved", "fulfilled"]
+            or integrated["rejected_status"] != "rejected"
+            or integrated["unauthorized_decision"] != 403
+            or integrated["decision_replay"] != 409
+            or integrated["grants"] != 1
+            or integrated["audited_decisions"] != 3
+            or integrated["previous_vpn_citation"] != "KB-1017"
+            or integrated["paid_calls"] != 0
+        ):
+            raise RuntimeError("Session 25 requires matching local HTTP approval evidence")
+        evidence["approval_workflow"] = integrated
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -942,6 +966,20 @@ def complete(
             "src/copilot/tools/ticketing.py",
             "src/copilot/tools/verify_ticket_retry.py",
             "tests/test_ticket_retry_budget.py",
+        ]
+    if number == 25:
+        paths = [
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/25-human-in-the-loop-approval",
+            "sessions/implementation_manifest.json",
+            "src/copilot/agents/engine.py",
+            "src/copilot/api/app.py",
+            "src/copilot/api/approvals.py",
+            "src/copilot/cli.py",
+            "src/copilot/tools/runtime.py",
+            "src/copilot/tools/verify_approval.py",
+            "tests/test_approval_workflow.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

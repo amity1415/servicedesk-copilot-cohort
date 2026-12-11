@@ -7,12 +7,12 @@ from pathlib import Path
 from threading import Lock
 
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel
 
 from copilot.agents.checkpointed_diagnostics import CheckpointedDiagnostics
 from copilot.agents.employee_memory import EmployeeMemory
 from copilot.agents.engine import Engine
 from copilot.agents.onboarding_plan import OnboardingPlanner
+from copilot.api.approvals import register_approvals
 from copilot.api.diagnostic_graph import register_graph
 from copilot.api.employee_memory import register_memory
 from copilot.api.http import (
@@ -35,10 +35,6 @@ from copilot.rag.pipeline import ingest
 from copilot.telemetry import configure, dashboard
 from copilot.tools.runtime import Runtime
 from copilot.tools.ticketing import TicketingClient
-
-
-class Decision(BaseModel):
-    decision: str
 
 
 def create_app(
@@ -133,38 +129,7 @@ def create_app(
         with ingestion_lock:
             return ingest(data, state.parent / "documents.json")
 
-    @app.get("/approvals")
-    def approvals(actor: str = Depends(identify)):
-        with runtime.connect() as db:
-            return [
-                dict(r)
-                for r in db.execute(
-                    "SELECT * FROM requests WHERE (approver=? OR data_owner=?) "
-                    "AND status='pending'",
-                    (actor, actor),
-                )
-            ]
-
-    @app.post("/approvals/{request_id}")
-    def decide(request_id: int, body: Decision, actor: str = Depends(identify)):
-        try:
-            if os.getenv("COPILOT_TRANSPORT", "direct") == "mcp":
-                return remote_tools(actor).call(
-                    "ticketing",
-                    "decide_access",
-                    {"request_id": request_id, "decision": body.decision},
-                )
-            return runtime.decide(actor, request_id, body.decision)
-        except (KeyError, ValueError) as exc:
-            raise HTTPException(409, str(exc)) from exc
-
-    @app.post("/approvals/{request_id}/fulfil")
-    def fulfil(request_id: int, actor: str = Depends(identify)):
-        if os.getenv("COPILOT_TRANSPORT", "direct") == "mcp":
-            return remote_tools(actor).call(
-                "ticketing", "fulfil_access", {"request_id": request_id}
-            )
-        return runtime.fulfil(actor, request_id)
+    register_approvals(app, runtime, identify, remote_tools)
 
     @app.post("/feedback")
     def feedback(body: dict, actor: str = Depends(identify)):

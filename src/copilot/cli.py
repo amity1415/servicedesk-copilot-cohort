@@ -51,6 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     commands.add_parser("tools-verify", help="verify the typed tools on local HTTP services")
     commands.add_parser("react-verify", help="verify the bounded laptop diagnostic loop")
+    commands.add_parser("approval-verify", help="verify FinSight approvals over loopback HTTP")
     commands.add_parser("retry-verify", help="verify bounded ticket retries over loopback HTTP")
     reflection = commands.add_parser("reflection-verify", help="verify bounded RAG reflection")
     reflection.add_argument("--live", action="store_true", help="use the configured paid model")
@@ -96,6 +97,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         from copilot.agents.verify_react import run_check
 
         return run_check(settings.data_dir)
+    if args.command == "approval-verify":
+        from copilot.tools.verify_approval import run
+
+        run(settings.data_dir, Path("reports/integrated/agents/approval-verify.json"))
+        return 0
     if args.command == "retry-verify":
         from copilot.tools.verify_ticket_retry import run_check
 
