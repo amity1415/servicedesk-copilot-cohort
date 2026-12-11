@@ -62,7 +62,12 @@ pre-commit install
 cp .env.example .env
 ```
 
-`.env` holds local settings and, from session 4, the model API key. It is ignored by Git, and the gitleaks hook blocks commits that contain keys.
+`.env` holds local settings and is ignored by Git. Each person sets their own
+`COPILOT_LLM_API_KEY` once in the root `.env` or as a personal Codespaces secret.
+The live Session 14, 18, 19 and 23 runners use this setting. The shared
+application also accepts `OPENAI_API_KEY` as a fallback for the official OpenAI
+endpoint. The explicit `COPILOT_LLM_API_KEY` setting takes precedence.
+A configured key does not certify a session's live acceptance check.
 
 ## Enterprise systems
 

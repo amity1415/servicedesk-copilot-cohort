@@ -386,6 +386,7 @@ def complete(
             offline_citation_contract=integrated,
             http_runtime=json.loads((main_rag / "grounded-runtime.json").read_text()),
             live_transcript=live_transcript,
+            paid_calls=len(live_transcript["provider_calls"]),
             human_review=reviewed_transcript,
         )
     if number == 15:
@@ -612,6 +613,7 @@ def complete(
             )
         evidence["scripted_reflection"] = integrated
         evidence["live_reflection"] = live_reflection
+        evidence["paid_calls"] = live_reflection["model_calls"]
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"

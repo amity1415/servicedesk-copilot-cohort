@@ -1,6 +1,6 @@
 """Application settings, read once from environment variables and the .env file.
 
-Every setting is an environment variable with the COPILOT_ prefix, for example
+Most settings use the COPILOT_ prefix, for example
 COPILOT_LOG_LEVEL=DEBUG. Secrets are typed as SecretStr so they never appear in
 logs or in repr() output; call .get_secret_value() only where the value is used.
 """
@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -44,7 +44,21 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: SecretStr | None = None
+    openai_api_key: SecretStr | None = Field(
+        default=None, validation_alias="OPENAI_API_KEY", exclude=True, repr=False
+    )
     request_timeout_s: float = Field(default=30.0, gt=0)
+
+    @model_validator(mode="after")
+    def use_openai_key_for_openai(self) -> Settings:
+        if (
+            not self.llm_api_key
+            and self.openai_api_key
+            and self.llm_base_url.rstrip("/") == "https://api.openai.com/v1"
+            and (self.llm_provider or "openai").lower() == "openai"
+        ):
+            self.llm_api_key = self.openai_api_key
+        return self
 
 
 @lru_cache

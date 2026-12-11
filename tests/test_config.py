@@ -51,3 +51,18 @@ def test_invalid_values_fail_at_start_up(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_get_settings_returns_one_shared_instance() -> None:
     assert get_settings() is get_settings()
+
+
+def test_openai_key_fallback_is_provider_scoped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("COPILOT_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("COPILOT_LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("COPILOT_LLM_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture-openai")
+    config = settings()
+    assert config.llm_api_key.get_secret_value() == "fixture-openai"
+    assert "fixture-openai" not in config.model_dump_json()
+    monkeypatch.setenv("COPILOT_LLM_BASE_URL", "https://example.invalid/v1")
+    assert settings().llm_api_key is None
+    monkeypatch.setenv("COPILOT_LLM_BASE_URL", "https://api.openai.com/v1")
+    monkeypatch.setenv("COPILOT_LLM_API_KEY", "fixture-copilot")
+    assert settings().llm_api_key.get_secret_value() == "fixture-copilot"
