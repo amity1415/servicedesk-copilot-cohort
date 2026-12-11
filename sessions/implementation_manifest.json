@@ -670,7 +670,7 @@
     {
       "session": 22,
       "status": "implemented",
-      "completion_state": "verified_awaiting_commit",
+      "completion_state": "verified_committed",
       "starter": "sessions/22-short-term-and-long-term-memory/starter",
       "solution": "sessions/22-short-term-and-long-term-memory/solution",
       "previous_tests": [
@@ -705,7 +705,8 @@
       "default_command": [
         "memory-verify"
       ],
-      "completion_blocker": "starter-inherited failed; inspect reports/completion/session-22"
+      "completion_commit": "9133e5e708ee2e641cae464b33d52a3fe8e5bc1f",
+      "completion_evidence": "sessions/22-short-term-and-long-term-memory/verification/runtime-gate.json"
     },
     {
       "session": 23,
