@@ -124,7 +124,7 @@ def complete(
         diagnostic_evidence = read_live_report(diagnostic_evaluation)
     elif diagnostic_evaluation is not None:
         raise RuntimeError("Live diagnostic evaluation applies to Session 19")
-    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21}:
+    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22}:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -170,6 +170,7 @@ def complete(
         19: "react-verify",
         20: "graph-verify",
         21: "plan-verify",
+        22: "memory-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -191,7 +192,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21}:
+    if number in {16, 17, 18, 19, 20, 21, 22}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -540,6 +541,33 @@ def complete(
         ):
             raise RuntimeError("Session 21 requires matching HTTP and failure-recovery evidence")
         evidence["onboarding_planning"] = integrated
+    if number == 22:
+        integrated = json.loads(
+            (ROOT / "reports/integrated/agents/memory-verify.json").read_text(encoding="utf-8")
+        )
+        standalone = json.loads(
+            (ROOT / "reports/cohort/session-22/solution/memory-verify.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        context = integrated["compacted_context"]
+        if (
+            integrated != standalone
+            or integrated["mode"] != "live-loopback-employee-memory"
+            or integrated["ready_instances"] != 2
+            or not integrated["onboarding_checkpoint_retained"]
+            or not integrated["approval_override_rejected"]
+            or context["omitted"] <= 0
+            or context["topic_token_upper_bound"] > context["topic_token_budget"]
+            or integrated["new_thread"]["preferences"].get("last_issue") != "vpn"
+            or integrated["other_employee"]["preferences"]
+            or integrated["after_delete"]["topics"]
+            or integrated["after_delete"]["preferences"]
+            or integrated["smoke_article"] != "KB-1017"
+            or integrated["paid_calls"] != 0
+        ):
+            raise RuntimeError("Session 22 requires matching memory and inherited workflow proofs")
+        evidence["employee_memory"] = integrated
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -794,6 +822,22 @@ def complete(
             "src/copilot/ui/chat.py",
             "src/copilot/ui/onboarding_plan.py",
             "tests/test_onboarding_plan.py",
+        ]
+    if number == 22:
+        paths = [
+            "docs/IMPLEMENTATION_STATUS.md",
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/22-short-term-and-long-term-memory",
+            "sessions/implementation_manifest.json",
+            "src/copilot/agents/employee_memory.py",
+            "src/copilot/agents/verify_memory.py",
+            "src/copilot/api/app.py",
+            "src/copilot/api/employee_memory.py",
+            "src/copilot/cli.py",
+            "src/copilot/ui/chat.py",
+            "src/copilot/ui/employee_memory.py",
+            "tests/test_employee_memory.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

@@ -10,9 +10,11 @@ from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 
 from copilot.agents.checkpointed_diagnostics import CheckpointedDiagnostics
+from copilot.agents.employee_memory import EmployeeMemory
 from copilot.agents.engine import Engine
 from copilot.agents.onboarding_plan import OnboardingPlanner
 from copilot.api.diagnostic_graph import register_graph
+from copilot.api.employee_memory import register_memory
 from copilot.api.http import (
     ASK_RESPONSES,
     Answer,
@@ -68,6 +70,10 @@ def create_app(
     register_http(app)
     register_tools(app, engine.tools, identify)
     register_onboarding(app, OnboardingPlanner(state, data, onboarding_account), identify)
+    memory = EmployeeMemory(state)
+    register_memory(
+        app, memory, identify, delete_legacy=lambda actor: runtime.memory(actor, delete=True)
+    )
     if diagnostic_database_url is not None:
         graph = CheckpointedDiagnostics(
             diagnostic_database_url, engine.tools, interrupt_after_tool=graph_interrupt_after_tool
@@ -112,6 +118,7 @@ def create_app(
                 diagnostic_max_steps=diagnostic_max_steps,
             )
         result = selected_engine.run(actor, body.question, body.thread_id)
+        memory.observe(actor, body.thread_id, body.question)
         return completed_result(result, body.stream)
 
     @app.post("/ingest", response_model=IngestResult)
@@ -153,11 +160,6 @@ def create_app(
                 "ticketing", "fulfil_access", {"request_id": request_id}
             )
         return runtime.fulfil(actor, request_id)
-
-    @app.delete("/memory")
-    def delete_memory(actor: str = Depends(identify)):
-        runtime.memory(actor, delete=True)
-        return {"deleted": True}
 
     @app.post("/feedback")
     def feedback(body: dict, actor: str = Depends(identify)):

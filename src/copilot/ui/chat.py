@@ -5,6 +5,7 @@ import os
 import httpx
 import streamlit as st
 
+from copilot.ui.employee_memory import show_memory
 from copilot.ui.onboarding_plan import show_onboarding
 from copilot.ui.rag_chat import show_chat
 
@@ -15,6 +16,7 @@ token = st.sidebar.text_input("Your access token", type="password")
 headers = {"Authorization": f"Bearer {token}"}
 show_chat(base, token)
 show_onboarding(base, headers)
+show_memory(base, headers)
 with st.expander("Manager approvals"):
     if st.button("Load my pending requests"):
         response = httpx.get(base + "/approvals", headers=headers, timeout=10)

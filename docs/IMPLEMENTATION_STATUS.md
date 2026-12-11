@@ -72,6 +72,10 @@ Session 21 adds a persisted onboarding dependency plan with hiring-manager
 scope, a one-attempt recovery budget for a transient account failure, and a
 Streamlit plan view. See the session runtime gate for verification status.
 
+Session 22 adds employee-scoped presentation preferences and consented last issue and a bounded thread
+topic history. Consent, recall after restart, deletion, and preservation of the
+Session 21 onboarding plan are covered by the session runtime gate.
+
 ## Validated cumulative RAG batch, sessions 05–08
 
 Implemented in both the integrated application and independent cumulative session

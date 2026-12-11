@@ -74,6 +74,11 @@ each source tree. It checks persisted dependencies, an injected account outage,
 one explicit retry, hiring-manager scope and the existing Mac VPN smoke case.
 Onboarding work items are synthetic. No external HR system or paid model is used.
 
+Session 22 runs `memory-verify` across an API restart in both source trees. It
+measures bounded topic context, verifies explicit consent and cross-thread recall,
+rejects approval instructions, and checks that deletion preserves the Session 21
+onboarding checkpoint and the existing approval boundary.
+
 The `status` field in `sessions/implementation_manifest.json` describes source
 availability. The separate `completion_state` describes audited completion:
 `pending_verification`, `verification_failed`, `verified_awaiting_commit`,
