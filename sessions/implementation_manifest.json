@@ -833,8 +833,9 @@
       "default_command": [
         "approval-verify"
       ],
-      "completion_state": "verified_awaiting_commit",
-      "completion_blocker": "starter-new failed; inspect reports/completion/session-25"
+      "completion_state": "verified_committed",
+      "completion_commit": "7246823fa004b6dda1f975e3b04637addbd373eb",
+      "completion_evidence": "sessions/25-human-in-the-loop-approval/verification/runtime-gate.json"
     },
     {
       "session": 26,
