@@ -91,6 +91,15 @@ an upstream idempotent replay, preserve the ticket across API restart and
 create exactly one ticket. Forced 503 and 429 cases must escalate without
 another write. The inherited reflection route must still cite both VPN sources.
 
+## Learner materials
+
+Each completed increment includes its cumulative starter and solution, a
+runnable reference, Windows and macOS environment commands, a line-by-line
+guide to the changed behavior, and a sample drawn from observed output.
+Document the expected starter failure, the inherited passing checks, the
+integrated verification, and any required live gate. Keep the learner's
+evidence form separate from the instructor's archived verification.
+
 The `status` field in `sessions/implementation_manifest.json` describes source
 availability. The separate `completion_state` describes audited completion:
 `pending_verification`, `verification_failed`, `verified_awaiting_commit`,

@@ -1,12 +1,12 @@
-"""Session 22 runnable reference experiment; execute from project root."""
+"""Run the verified cumulative Session 22 reference from any directory."""
 
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
-
-from copilot.course.experiments import run_session  # noqa: E402
 
 if __name__ == "__main__":
-    run_session(22, ROOT)
+    raise SystemExit(
+        subprocess.call([sys.executable, str(ROOT / "scripts/session.py"), "run", "22"], cwd=ROOT)
+    )

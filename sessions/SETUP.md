@@ -8,7 +8,7 @@ Use the [project setup guide](../docs/PROJECT_SETUP.md) for software requirement
 environment variables, and troubleshooting. Each row links to a runbook with
 copy-and-paste commands, source files, and verification steps.
 
-For Sessions **01–20**, the runbooks lead you through the finished example,
+For Sessions **01–24**, the runbooks lead you through the finished example,
 show you what output to inspect, identify the first files to edit in the
 starter, and finish by running and verifying your own implementation. Use
 the **Runbook** column in order, starting with Session 01.
@@ -17,13 +17,13 @@ the **Runbook** column in order, starting with Session 01.
 
 1. Open the linked lesson and read its instructor notes and setup row. Prepare
    any services or model files before class.
-2. For Sessions 01–20, run `python scripts/session.py run N` for the cumulative
+2. For Sessions 01–24, run `python scripts/session.py run N` for the cumulative
    solution and `python scripts/session.py test N` for its tests. Use
    `--variant starter` for the learner tree. From Session 02, add
    `--previous-only` to the starter test to check inherited behavior first.
-3. For Sessions 21–40, run `python sessions/<session-folder>/reference.py`.
+3. For Sessions 25–40, run `python sessions/<session-folder>/reference.py`.
    Use the linked lesson for its integrated exercise and acceptance checks.
-   Session 21 also has an integrated onboarding implementation. Consult the
+   Consult the
    [implementation status](../docs/IMPLEMENTATION_STATUS.md) for verified scope.
 4. Check the output or persisted state listed below, save observed evidence, and
    follow the [completion policy](../docs/SESSION_COMPLETION_POLICY.md) for any
@@ -59,10 +59,10 @@ in the project guide includes every extra named here.
 | [18 tool calling and structured output](18-tool-calling-and-structured-output/README.md) | [Runbook](18-tool-calling-and-structured-output/RUNBOOK.md) | Base API dependencies and ticketing fixtures. Approved model access for the live assessment. | Run `copilot tools-verify`; use the lesson's bounded live tool evaluator for the formal report. |
 | [19 the agent loop written by hand](19-the-agent-loop-written-by-hand/README.md) | [Runbook](19-the-agent-loop-written-by-hand/RUNBOOK.md) | Base API dependencies and ticketing fixtures. Approved model access for the live assessment. | Run `copilot react-verify`; use the lesson's live evaluator for the model-driven trace. |
 | [20 langgraph and state management](20-langgraph-and-state-management/README.md) | [Runbook](20-langgraph-and-state-management/RUNBOOK.md) | `agents,postgres` extras and a healthy Compose database. | Run `copilot graph-verify` and check restart, ownership, and single-ticket replay. |
-| [21 planning and task decomposition](21-planning-and-task-decomposition/README.md) | [Runbook](21-planning-and-task-decomposition/RUNBOOK.md) | Base install for SQLite and the reference. Full MCP/HR stack for the integrated chat walkthrough. | Run the reference and `python -m pytest tests/test_onboarding_plan.py`. With the overlay, submit the explicit candidate/date and inspect plan state. |
-| [22 short term and long term memory](22-short-term-and-long-term-memory/README.md) | [Runbook](22-short-term-and-long-term-memory/RUNBOOK.md) | Base install and isolated SQLite state. Use distinct employee tokens for ownership checks. | Run the reference, then verify cross-thread recall and deletion through the lab's implementation. |
-| [23 agentic rag and reflection](23-agentic-rag-and-reflection/README.md) | [Runbook](23-agentic-rag-and-reflection/RUNBOOK.md) | Base retrieval or the prepared vector backend. Approved model settings when running the live portion. | Run the reference and compare the evidence check, retry, and abstention paths. |
-| [24 self correction error handling and retries](24-self-correction-error-handling-and-retries/README.md) | [Runbook](24-self-correction-error-handling-and-retries/RUNBOOK.md) | Ticketing mock with a separate lab instance for controlled faults. | Check the mock's `/health` first. Run the reference and inspect ticket state after controlled failure and replay. |
+| [21 planning and task decomposition](21-planning-and-task-decomposition/README.md) | [Runbook](21-planning-and-task-decomposition/RUNBOOK.md) | Base and cumulative dependencies. The verifier starts its own API and SQLite. | Run `python scripts/session.py run 21` and inspect the evidence fields listed in its runbook. |
+| [22 short term and long term memory](22-short-term-and-long-term-memory/README.md) | [Runbook](22-short-term-and-long-term-memory/RUNBOOK.md) | Cumulative dependencies and isolated SQLite state. The verifier starts its own API. | Run `python scripts/session.py run 22` and inspect the evidence fields listed in its runbook. |
+| [23 agentic rag and reflection](23-agentic-rag-and-reflection/README.md) | [Runbook](23-agentic-rag-and-reflection/RUNBOOK.md) | The supplied corpus and cumulative Python environment. Model credentials and a budget only for the live check. | Run `python scripts/session.py run 23` and inspect the evidence fields listed in its runbook. |
+| [24 self correction error handling and retries](24-self-correction-error-handling-and-retries/README.md) | [Runbook](24-self-correction-error-handling-and-retries/RUNBOOK.md) | The supplied ticket and employee seed data. The verifier starts the fault-enabled mock and API locally. | Run `python scripts/session.py run 24` and inspect the evidence fields listed in its runbook. |
 | [25 human in the loop approval](25-human-in-the-loop-approval/README.md) | [Runbook](25-human-in-the-loop-approval/RUNBOOK.md) | API and UI with finance, manager, owner, and analyst tokens. Isolate training state. | Run the FinSight workflow and inspect pending approval, fulfilment, and allocation state. |
 | [26 multi agent i supervisor and specialists](26-multi-agent-i-supervisor-and-specialists/README.md) | [Runbook](26-multi-agent-i-supervisor-and-specialists/RUNBOOK.md) | Base install and an agreed frozen comparison set. Approved model access and budget for live comparison. | Run the reference, then record the single-agent and specialist comparison required by the lesson. |
 | [27 multi agent ii hierarchical teams and handoffs](27-multi-agent-ii-hierarchical-teams-and-handoffs/README.md) | [Runbook](27-multi-agent-ii-hierarchical-teams-and-handoffs/RUNBOOK.md) | Base install and onboarding fixture. Use the overlay if exercising the integrated workflow. | Run the reference and verify a persisted handoff with dependency evidence. |

@@ -2,6 +2,8 @@
 
 [Problem statement and dataset metadata](PROBLEM_STATEMENT_AND_DATASET.md)
 
+[Environment setup, starter walkthrough and sample output](RUNBOOK.md)
+
 Session 21 is the starting point. This increment becomes part of the same application and is retained in session 23.
 
 ## Engineering objective
