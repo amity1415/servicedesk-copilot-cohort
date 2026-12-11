@@ -753,7 +753,7 @@
     {
       "session": 24,
       "status": "implemented",
-      "completion_state": "verified_awaiting_commit",
+      "completion_state": "verified_committed",
       "starter": "sessions/24-self-correction-error-handling-and-retries/starter",
       "solution": "sessions/24-self-correction-error-handling-and-retries/solution",
       "previous_tests": [
@@ -790,7 +790,8 @@
       "default_command": [
         "retry-verify"
       ],
-      "completion_blocker": "starter-new failed; inspect reports/completion/session-24"
+      "completion_commit": "6a66b383e09c02a4f5950285adce8cde9742bb51",
+      "completion_evidence": "sessions/24-self-correction-error-handling-and-retries/verification/runtime-gate.json"
     },
     {
       "session": 25,
