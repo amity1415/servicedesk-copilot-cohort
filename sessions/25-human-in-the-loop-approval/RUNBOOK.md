@@ -6,22 +6,7 @@ Build the FinSight access workflow on the [Session 24 solution](../24-self-corre
 
 Open the repository root in VS Code. Use the matching installation guide for a new checkout. The commands select the local extractive backend for the inherited VPN smoke test and the direct adapter for approvals.
 
-**Windows PowerShell** · [Windows setup](../00-software-installation/RUNBOOK-WINDOWS.md)
-
-```powershell
-Get-Item pyproject.toml
-$py = '.\.venv\Scripts\python.exe'
-& $py --version
-$env:COPILOT_ANSWER_MODE = 'extractive'
-$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
-$env:COPILOT_TRANSPORT = 'direct'
-& $py scripts/session.py run 25
-& $py scripts/session.py test 25
-Get-Content reports/cohort/session-25/solution/approval-verify.json
-```
-
-**macOS** · [macOS setup](../00-software-installation/RUNBOOK-MACOS.md)
-
+**macOS (Terminal)**
 ```bash
 ls pyproject.toml
 source .venv/bin/activate
@@ -34,22 +19,35 @@ python scripts/session.py test 25
 python -m json.tool reports/cohort/session-25/solution/approval-verify.json
 ```
 
+**Windows (PowerShell)**
+```powershell
+Get-Item pyproject.toml
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+$env:COPILOT_ANSWER_MODE = 'extractive'
+$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
+$env:COPILOT_TRANSPORT = 'direct'
+& $py scripts/session.py run 25
+& $py scripts/session.py test 25
+Get-Content reports/cohort/session-25/solution/approval-verify.json
+```
+
+[Windows setup](../00-software-installation/RUNBOOK-WINDOWS.md) · [macOS setup](../00-software-installation/RUNBOOK-MACOS.md)
+
 The [standalone reference launcher](reference.py) runs the same cumulative solution.
 
 ## 2. Confirm the inherited baseline and reproduce the starter failure
 
-**PowerShell**
-
-```powershell
-& $py scripts/session.py test 25 --variant starter --previous-only
-& $py scripts/session.py test 25 --variant starter
-```
-
-**macOS**
-
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 25 --variant starter --previous-only
 python scripts/session.py test 25 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 25 --variant starter --previous-only
+& $py scripts/session.py test 25 --variant starter
 ```
 
 The inherited suite includes Session 24’s retry tests and should pass. The new [approval tests](starter/tests/test_approval_workflow.py) fail because the starter lacks FinSight intake and persistence.
@@ -74,22 +72,20 @@ git diff --no-index -- sessions/25-human-in-the-loop-approval/starter/src/copilo
 
 ## 4. Run the learner implementation and compare the integrated app
 
-**PowerShell**
-
-```powershell
-& $py scripts/session.py test 25 --variant starter
-& $py scripts/session.py run 25 --variant starter
-& $py -m copilot approval-verify
-Get-Content reports/cohort/session-25/starter/approval-verify.json
-```
-
-**macOS**
-
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 25 --variant starter
 python scripts/session.py run 25 --variant starter
 python -m copilot approval-verify
 python -m json.tool reports/cohort/session-25/starter/approval-verify.json
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 25 --variant starter
+& $py scripts/session.py run 25 --variant starter
+& $py -m copilot approval-verify
+Get-Content reports/cohort/session-25/starter/approval-verify.json
 ```
 
 The integrated report is at `reports/integrated/agents/approval-verify.json`. Both solution runs observed the following output.

@@ -9,20 +9,18 @@ Start in the repository root. Use Python 3.12 and install any missing software
 using the [Windows or macOS setup index](../SETUP.md). Reuse your previous
 session's environment if it already has the dependencies below.
 
-**Windows PowerShell**
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+**macOS (Terminal)**
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev,ticketing,course,postgres,agents,protocols,telemetry,rag-local]"
 python --version
 ```
 
-**macOS or Linux**
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
+**Windows (PowerShell)**
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev,ticketing,course,postgres,agents,protocols,telemetry,rag-local]"
 python --version
 ```
@@ -31,10 +29,19 @@ The committed employee and ticket seed files. The runner starts the ticketing mo
 
 ## 2. Verify the previous session and run the supplied reference
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 24 --variant starter --previous-only
 python scripts/session.py test 24 --variant starter
 python sessions/24-self-correction-error-handling-and-retries/reference.py
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 24 --variant starter --previous-only
+& $py scripts/session.py test 24 --variant starter
+& $py sessions/24-self-correction-error-handling-and-retries/reference.py
 ```
 
 The inherited checks pass on a fresh starter. Its full test run should fail
@@ -60,7 +67,13 @@ To see the exact code lines that change from starter to solution, run this
 command from the repository root. Git exits with status 1 when it finds
 differences.
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- "sessions/24-self-correction-error-handling-and-retries/starter/src/copilot/tools/ticket_retry.py" "sessions/24-self-correction-error-handling-and-retries/solution/src/copilot/tools/ticket_retry.py"
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- "sessions/24-self-correction-error-handling-and-retries/starter/src/copilot/tools/ticket_retry.py" "sessions/24-self-correction-error-handling-and-retries/solution/src/copilot/tools/ticket_retry.py"
 ```
 
@@ -68,6 +81,7 @@ git diff --no-index -- "sessions/24-self-correction-error-handling-and-retries/s
 
 After saving your learner changes, run:
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 24 --variant starter
 python scripts/session.py run 24 --variant starter
@@ -76,6 +90,18 @@ python -m copilot retry-verify
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 24 --variant starter
+& $py scripts/session.py run 24 --variant starter
+& $py scripts/session.py test 24
+& $py -m copilot retry-verify
+& $py -m pytest
+& $py -m ruff check .
+& $py -m ruff format --check .
 ```
 
 The learner test suite now passes. Read `reports/cohort/session-24/starter/retry-verify.json`

@@ -10,22 +10,7 @@ and extractive answers. It runs on loopback and needs no API key or Docker.
 Open the repository root in VS Code. Use the matching installation guide on
 a fresh checkout. The comparison starts and stops two isolated local APIs.
 
-**Windows PowerShell** · [Installation](../00-software-installation/RUNBOOK-WINDOWS.md)
-
-```powershell
-Get-Item pyproject.toml
-$py = '.\.venv\Scripts\python.exe'
-& $py --version
-$env:COPILOT_ANSWER_MODE = 'extractive'
-$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
-$env:COPILOT_TRANSPORT = 'direct'
-& $py scripts/session.py run 26
-& $py scripts/session.py test 26
-Get-Content reports/cohort/session-26/solution/supervisor-verify.json
-```
-
-**macOS** · [Installation](../00-software-installation/RUNBOOK-MACOS.md)
-
+**macOS (Terminal)**
 ```bash
 ls pyproject.toml
 source .venv/bin/activate
@@ -38,23 +23,36 @@ python scripts/session.py test 26
 python -m json.tool reports/cohort/session-26/solution/supervisor-verify.json
 ```
 
+**Windows (PowerShell)**
+```powershell
+Get-Item pyproject.toml
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+$env:COPILOT_ANSWER_MODE = 'extractive'
+$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
+$env:COPILOT_TRANSPORT = 'direct'
+& $py scripts/session.py run 26
+& $py scripts/session.py test 26
+Get-Content reports/cohort/session-26/solution/supervisor-verify.json
+```
+
+[Installation](../00-software-installation/RUNBOOK-WINDOWS.md) · [Installation](../00-software-installation/RUNBOOK-MACOS.md)
+
 The [standalone reference launcher](reference.py) runs the same cumulative
 solution.
 
 ## 2. Confirm inherited behavior and reproduce the starter failure
 
-**PowerShell**
-
-```powershell
-& $py scripts/session.py test 26 --variant starter --previous-only
-& $py scripts/session.py test 26 --variant starter
-```
-
-**macOS**
-
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 26 --variant starter --previous-only
 python scripts/session.py test 26 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 26 --variant starter --previous-only
+& $py scripts/session.py test 26 --variant starter
 ```
 
 The inherited tests include the real Session 25 approval lifecycle and
@@ -81,22 +79,20 @@ git diff --no-index -- sessions/26-multi-agent-i-supervisor-and-specialists/star
 
 ## 4. Run the learner implementation and compare the integrated app
 
-**PowerShell**
-
-```powershell
-& $py scripts/session.py test 26 --variant starter
-& $py scripts/session.py run 26 --variant starter
-& $py -m copilot supervisor-verify
-Get-Content reports/cohort/session-26/starter/supervisor-verify.json
-```
-
-**macOS**
-
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 26 --variant starter
 python scripts/session.py run 26 --variant starter
 python -m copilot supervisor-verify
 python -m json.tool reports/cohort/session-26/starter/supervisor-verify.json
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 26 --variant starter
+& $py scripts/session.py run 26 --variant starter
+& $py -m copilot supervisor-verify
+Get-Content reports/cohort/session-26/starter/supervisor-verify.json
 ```
 
 The integrated report is at `reports/integrated/agents/supervisor-verify.json`.

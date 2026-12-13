@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/30-tools-resources-and-prompts/reference.py
+cat reports/sessions/30.json
+python -m pytest tests/test_protocols.py::test_mcp_documents_resources_prompts_and_schema
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/30-tools-resources-and-prompts/reference.py
 Get-Content reports/sessions/30.json
@@ -50,6 +66,15 @@ Work through these changes in order:
 
 The test opens the documents server through the MCP interface and checks the primitives. Use the full stack for network service startup.
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .

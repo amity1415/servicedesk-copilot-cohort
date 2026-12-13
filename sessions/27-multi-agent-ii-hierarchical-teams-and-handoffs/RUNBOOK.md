@@ -11,22 +11,7 @@ a temporary SQLite store, and loopback HTTP. It needs no API key or Docker.
 Open the repository root in VS Code. Reuse the course virtual environment
 or follow the matching installation guide.
 
-**Windows PowerShell** · [Installation](../00-software-installation/RUNBOOK-WINDOWS.md)
-
-```powershell
-Get-Item pyproject.toml
-$py = '.\.venv\Scripts\python.exe'
-& $py --version
-$env:COPILOT_ANSWER_MODE = 'extractive'
-$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
-$env:COPILOT_TRANSPORT = 'direct'
-& $py scripts/session.py run 27
-& $py scripts/session.py test 27
-Get-Content reports/cohort/session-27/solution/handoff-verify.json
-```
-
-**macOS** · [Installation](../00-software-installation/RUNBOOK-MACOS.md)
-
+**macOS (Terminal)**
 ```bash
 ls pyproject.toml
 source .venv/bin/activate
@@ -39,22 +24,35 @@ python scripts/session.py test 27
 python -m json.tool reports/cohort/session-27/solution/handoff-verify.json
 ```
 
+**Windows (PowerShell)**
+```powershell
+Get-Item pyproject.toml
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+$env:COPILOT_ANSWER_MODE = 'extractive'
+$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
+$env:COPILOT_TRANSPORT = 'direct'
+& $py scripts/session.py run 27
+& $py scripts/session.py test 27
+Get-Content reports/cohort/session-27/solution/handoff-verify.json
+```
+
+[Installation](../00-software-installation/RUNBOOK-WINDOWS.md) · [Installation](../00-software-installation/RUNBOOK-MACOS.md)
+
 The [reference launcher](reference.py) runs the same cumulative solution.
 
 ## 2. Verify the inherited starter and reproduce the failure
 
-**PowerShell**
-
-```powershell
-& $py scripts/session.py test 27 --variant starter --previous-only
-& $py scripts/session.py test 27 --variant starter
-```
-
-**macOS**
-
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 27 --variant starter --previous-only
 python scripts/session.py test 27 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 27 --variant starter --previous-only
+& $py scripts/session.py test 27 --variant starter
 ```
 
 The inherited suite includes the supervisor’s read-only dispatcher check.
@@ -82,22 +80,20 @@ git diff --no-index -- sessions/27-multi-agent-ii-hierarchical-teams-and-handoff
 
 ## 4. Run the learner implementation and compare the integrated app
 
-**PowerShell**
-
-```powershell
-& $py scripts/session.py test 27 --variant starter
-& $py scripts/session.py run 27 --variant starter
-& $py -m copilot handoff-verify
-Get-Content reports/cohort/session-27/starter/handoff-verify.json
-```
-
-**macOS**
-
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 27 --variant starter
 python scripts/session.py run 27 --variant starter
 python -m copilot handoff-verify
 python -m json.tool reports/cohort/session-27/starter/handoff-verify.json
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 27 --variant starter
+& $py scripts/session.py run 27 --variant starter
+& $py -m copilot handoff-verify
+Get-Content reports/cohort/session-27/starter/handoff-verify.json
 ```
 
 The integrated report is at `reports/integrated/agents/handoff-verify.json`.

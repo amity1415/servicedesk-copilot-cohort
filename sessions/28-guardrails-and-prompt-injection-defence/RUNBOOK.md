@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/28-guardrails-and-prompt-injection-defence/reference.py
+cat reports/sessions/28.json
+python -m pytest tests/test_working_project.py::test_injection_never_grants_privileges tests/test_working_project.py::test_mask_hides_known_identifiers
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/28-guardrails-and-prompt-injection-defence/reference.py
 Get-Content reports/sessions/28.json
@@ -52,6 +68,15 @@ Work through these changes in order:
 
 Inspect the defensive fixture report, then verify the app's blocked outcome in the full-stack runbook. Check authorization and the durable effect separately from detector coverage.
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .
