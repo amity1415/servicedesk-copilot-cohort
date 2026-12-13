@@ -12,19 +12,36 @@ Run every command from `servicedesk-copilot/` with the environment activated. Se
 8. Test one repair attempt.
 9. Run the standalone and integrated HTTP verification commands.
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 18
 python -m copilot tools-verify
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 18
+& $py -m copilot tools-verify
 ```
 
 10. Perform the deliberate failure exercise in the session README. Record the observed failure and the corrective change in `evidence.md`.
 11. Confirm the tool-choice scores, the twenty validated drafts, and the invalid-output escalation test.
 12. Run regression checks:
 
+**macOS (Terminal)**
 ```bash
 python -m pytest --basetemp=.work/pytest
 ruff check .
 ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pytest --basetemp=.work/pytest
+& $py -m ruff check .
+& $py -m ruff format --check .
 ```
 
 13. Complete the evidence template, review the diff and commit only this increment and its reviewed evidence. Do not commit `.env`, runtime databases or tokens.

@@ -18,6 +18,17 @@ Work through these implementation decisions: Start ticketing service; inspect se
 
 With the Python environment activated, start the local services from the repo root.
 
+**macOS (Terminal)**
+```bash
+docker compose up -d db ticketing
+docker compose ps db ticketing
+python scripts/session.py test 17 --variant starter --previous-only
+python scripts/session.py test 17
+python scripts/session.py run 17
+python -m copilot workflow-verify
+```
+
+**Windows (PowerShell)**
 ```powershell
 docker compose up -d db ticketing
 docker compose ps db ticketing

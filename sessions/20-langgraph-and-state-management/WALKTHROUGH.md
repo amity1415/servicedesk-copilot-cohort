@@ -1,5 +1,7 @@
 # Session 20 walkthrough: LangGraph and state management
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 This session moves the diagnostic loop into a LangGraph graph with typed state, and saves a checkpoint of each conversation in PostgreSQL. A diagnosis can pause, survive the API process being restarted, and resume later, but only for the employee who owns it. Creating the ticket twice still produces one ticket.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,8 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 0: Prepare this session's dependencies
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[agents,postgres]"
+docker compose up -d --wait db
+docker compose exec -T db pg_isready -U copilot -d copilot
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[agents,postgres]"
 docker compose up -d --wait db
 docker compose exec -T db pg_isready -U copilot -d copilot
 ```
@@ -24,9 +35,17 @@ The `agents` extra installs LangGraph 1.3 and its PostgreSQL checkpointer. The d
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 20
 python scripts/session.py test 20
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 20
+& $py scripts/session.py test 20
 ```
 
 ![Terminal: three API processes, the 403 for the wrong employee, and 59 passing tests](walkthrough/1-finished.png)
@@ -35,8 +54,15 @@ The run starts three separate API processes one after another, on new ports each
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -c "import json; r=json.load(open('reports/cohort/session-20/solution/graph-verify.json')); print(json.dumps({k: r[k] for k in ('request_3','paid_calls')}, indent=2))"
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -c "import json; r=json.load(open('reports/cohort/session-20/solution/graph-verify.json')); print(json.dumps({k: r[k] for k in ('request_3','paid_calls')}, indent=2))"
 ```
 
 ![Terminal: the paused, resumed and ticket results from the report](walkthrough/2-inspect.png)
@@ -53,9 +79,17 @@ The full report's `observed` section lists the three process IDs and the checkpo
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 20 --variant starter --previous-only
 python scripts/session.py test 20 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 20 --variant starter --previous-only
+& $py scripts/session.py test 20 --variant starter
 ```
 
 ![Terminal: 58 inherited tests pass; the new graph test fails on the untouched starter](walkthrough/3-starter.png)
@@ -75,7 +109,13 @@ Open `sessions/20-langgraph-and-state-management/starter/src/copilot/` and make 
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- /dev/null sessions/20-langgraph-and-state-management/solution/src/copilot/agents/diagnostic_graph.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- /dev/null sessions/20-langgraph-and-state-management/solution/src/copilot/agents/diagnostic_graph.py
 ```
 
@@ -85,11 +125,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 20 --variant starter
 python scripts/session.py run 20 --variant starter
 python -m copilot graph-verify
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 20 --variant starter
+& $py scripts/session.py run 20 --variant starter
+& $py -m copilot graph-verify
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: 59 tests pass and both runs match](walkthrough/5-after.png)

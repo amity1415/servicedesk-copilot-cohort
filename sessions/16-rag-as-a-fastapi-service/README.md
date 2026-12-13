@@ -20,6 +20,15 @@ Work through these implementation decisions: Expose typed ask and health routes;
 
 From the repository root with the Python environment activated:
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 16 --variant starter --previous-only
+python scripts/session.py test 16
+python scripts/session.py run 16
+python -m copilot rag-http-verify
+```
+
+**Windows (PowerShell)**
 ```powershell
 python scripts/session.py test 16 --variant starter --previous-only
 python scripts/session.py test 16
@@ -35,6 +44,13 @@ To try the learner solution interactively, export and install it in its own
 environment as described in the [implementation guide](../IMPLEMENTATION_GUIDE.md).
 From the exported learner directory, start the API with these example keys:
 
+**macOS (Terminal)**
+```bash
+export COPILOT_AUTH_TOKENS='{"course-mac":"E1261","course-windows":"E1068","course-admin":"E1218"}'
+python -m copilot serve --host 127.0.0.1 --port 8082
+```
+
+**Windows (PowerShell)**
 ```powershell
 $env:COPILOT_AUTH_TOKENS = '{"course-mac":"E1261","course-windows":"E1068","course-admin":"E1218"}'
 python -m copilot serve --host 127.0.0.1 --port 8082

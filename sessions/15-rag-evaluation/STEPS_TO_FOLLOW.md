@@ -15,8 +15,15 @@ Run every command from `servicedesk-copilot/` with the environment activated. Se
 8. Tag ten observed failures by cause.
 9. Run the reference experiment:
 
+**macOS (Terminal)**
 ```bash
 python sessions/15-rag-evaluation/reference.py
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py sessions/15-rag-evaluation/reference.py
 ```
 
 10. Perform the deliberate failure exercise in the session README. Record the observed failure and the corrective change in `evidence.md`.
@@ -24,10 +31,19 @@ python sessions/15-rag-evaluation/reference.py
     configuration, paired uncertainty and ten attributed failures.
 12. Run regression checks:
 
+**macOS (Terminal)**
 ```bash
 python -m pytest --basetemp=.work/pytest
 ruff check .
 ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pytest --basetemp=.work/pytest
+& $py -m ruff check .
+& $py -m ruff format --check .
 ```
 
 13. Save the reviewed dataset and run the [completion gate](README.md#evidence-and-exit-criteria).

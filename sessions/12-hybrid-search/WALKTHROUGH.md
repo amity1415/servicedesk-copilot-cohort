@@ -1,5 +1,7 @@
 # Session 12 walkthrough: Hybrid search
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You add PostgreSQL full-text (keyword) ranking beside vector search, run both over the same authorized candidates and fuse the two lists with reciprocal rank fusion. You measure the three rankings separately on error-code questions and paraphrased questions.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,11 +12,21 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 0: Prepare this session's dependencies
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[rag-local,postgres]"
 docker compose up -d --wait db
 docker compose exec -T db pg_isready -U copilot -d copilot
 python -m copilot rag-model-prepare
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[rag-local,postgres]"
+docker compose up -d --wait db
+docker compose exec -T db pg_isready -U copilot -d copilot
+& $py -m copilot rag-model-prepare
 ```
 
 ![Terminal: Database ready; encoder prepared](walkthrough/0-prepare.png)
@@ -23,9 +35,17 @@ python -m copilot rag-model-prepare
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 12
 python scripts/session.py test 12
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 12
+& $py scripts/session.py test 12
 ```
 
 ![Terminal: Finished example: hybrid comparison and 49 tests](walkthrough/1-finished.png)
@@ -34,8 +54,14 @@ The run reports `mode: postgres-hybrid-comparison`. The test command reports **4
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-12/solution/rag-hybrid-compare.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-12/solution/rag-hybrid-compare.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Recall per subset for vector, keyword and hybrid](walkthrough/2-inspect.png)
@@ -52,9 +78,17 @@ The vector result of 0.40 on the code cases matches the runbook. On this draft s
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 12 --variant starter --previous-only
 python scripts/session.py test 12 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 12 --variant starter --previous-only
+& $py scripts/session.py test 12 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 1 new test fails](walkthrough/3-starter.png)
@@ -74,7 +108,13 @@ Open `sessions/12-hybrid-search/starter/src/copilot/` and make these changes in 
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/12-hybrid-search/starter/src/copilot/rag/postgres_index.py sessions/12-hybrid-search/solution/src/copilot/rag/postgres_index.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/12-hybrid-search/starter/src/copilot/rag/postgres_index.py sessions/12-hybrid-search/solution/src/copilot/rag/postgres_index.py
 ```
 
@@ -84,11 +124,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 12 --variant starter
 python scripts/session.py run 12 --variant starter
 python -m copilot rag-hybrid-compare
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 12 --variant starter
+& $py scripts/session.py run 12 --variant starter
+& $py -m copilot rag-hybrid-compare
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated comparison and lint](walkthrough/5-after.png)

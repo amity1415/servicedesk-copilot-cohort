@@ -13,19 +13,36 @@ Run every command from `servicedesk-copilot/` with the environment activated. Se
 9. Run two-turn requests.
 10. Run the standalone solution and integrated walkthrough.
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 16
 python -m copilot rag-http-verify
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 16
+& $py -m copilot rag-http-verify
 ```
 
 11. Perform the deliberate failure exercise in the session README. Record the observed failure and the corrective change in `evidence.md`.
 12. Compare the authenticated API and Streamlit results from both source trees.
 13. Run regression checks:
 
+**macOS (Terminal)**
 ```bash
 python -m pytest --basetemp=.work/pytest
 ruff check .
 ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pytest --basetemp=.work/pytest
+& $py -m ruff check .
+& $py -m ruff format --check .
 ```
 
 14. Complete the evidence template, review the diff and commit only this increment and its reviewed evidence. Do not commit `.env`, runtime databases or tokens.

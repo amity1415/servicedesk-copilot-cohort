@@ -1,5 +1,7 @@
 # Session 19 walkthrough: The agent loop written by hand
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 This session writes an agent loop (ReAct: decide, call a tool, observe, repeat) by hand, without a framework. It has an allow-list of tools, argument validation and a step limit. The slow-laptop question becomes a bounded diagnosis that suggests fixes from the knowledge base and writes no ticket.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 19
 python scripts/session.py test 19
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 19
+& $py scripts/session.py test 19
 ```
 
 ![Terminal: the agent loop run and 58 passing tests](walkthrough/1-finished.png)
@@ -21,8 +31,15 @@ The run uses the local decision fixture, so no paid model is used. The tests rep
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -c "import json; r=json.load(open('reports/cohort/session-19/solution/react-verify.json')); t=r['trajectory']; print('status:', t['status'], ' documents:', t['documents']); [print('  step', e['step'], e['tool'], e['arguments'], '->', e['outcome']) for e in t['events']]; print('runaway:', r['runaway']); print('tickets_written:', r['tickets_written'], ' paid_calls:', r['paid_calls'])"
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -c "import json; r=json.load(open('reports/cohort/session-19/solution/react-verify.json')); t=r['trajectory']; print('status:', t['status'], ' documents:', t['documents']); [print('  step', e['step'], e['tool'], e['arguments'], '->', e['outcome']) for e in t['events']]; print('runaway:', r['runaway']); print('tickets_written:', r['tickets_written'], ' paid_calls:', r['paid_calls'])"
 ```
 
 ![Terminal: the three-step trace, the KB-1054 result and the stopped runaway case](walkthrough/2-inspect.png)
@@ -37,9 +54,17 @@ The result is `suggested_fixes`, citing `KB-1054`. The **runaway** case repeats 
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 19 --variant starter --previous-only
 python scripts/session.py test 19 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 19 --variant starter --previous-only
+& $py scripts/session.py test 19 --variant starter
 ```
 
 ![Terminal: 56 inherited tests pass; 2 new agent tests fail on the untouched starter](walkthrough/3-starter.png)
@@ -59,7 +84,13 @@ Open `sessions/19-the-agent-loop-written-by-hand/starter/src/copilot/` and make 
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- /dev/null sessions/19-the-agent-loop-written-by-hand/solution/src/copilot/agents/react.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- /dev/null sessions/19-the-agent-loop-written-by-hand/solution/src/copilot/agents/react.py
 ```
 
@@ -69,11 +100,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 19 --variant starter
 python scripts/session.py run 19 --variant starter
 python -m copilot react-verify
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 19 --variant starter
+& $py scripts/session.py run 19 --variant starter
+& $py -m copilot react-verify
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: 58 tests pass and both runs match](walkthrough/5-after.png)

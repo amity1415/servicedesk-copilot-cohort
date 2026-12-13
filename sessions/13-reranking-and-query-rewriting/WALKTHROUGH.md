@@ -1,5 +1,7 @@
 # Session 13 walkthrough: Reranking and query rewriting
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You rewrite incomplete follow-up questions using the thread's earlier turns and known acronyms, then rerank the top 30 authorized candidates with a cross-encoder. Then you decide whether the quality gain is worth the extra latency.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,12 +12,23 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 0: Prepare this session's dependencies
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[rag-local,postgres]"
 docker compose up -d --wait db
 docker compose exec -T db pg_isready -U copilot -d copilot
 python -m copilot rag-model-prepare
 python -m copilot rag-reranker-prepare
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[rag-local,postgres]"
+docker compose up -d --wait db
+docker compose exec -T db pg_isready -U copilot -d copilot
+& $py -m copilot rag-model-prepare
+& $py -m copilot rag-reranker-prepare
 ```
 
 ![Terminal: Database ready; encoder and reranker prepared](walkthrough/0-prepare.png)
@@ -26,9 +39,17 @@ The last command downloads the pinned cross-encoder `cross-encoder/ms-marco-Mini
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 13
 python scripts/session.py test 13
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 13
+& $py scripts/session.py test 13
 ```
 
 ![Terminal: Finished example: reranking comparison and 50 tests](walkthrough/1-finished.png)
@@ -37,8 +58,14 @@ The run reports `mode: local-reranking-comparison`. The test command reports **5
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-13/solution/rag-rerank-compare.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-13/solution/rag-rerank-compare.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Recall and p95 latency, with and without reranking](walkthrough/2-inspect.png)
@@ -54,9 +81,17 @@ On these 20 draft questions the reranker makes recall slightly worse and is abou
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 13 --variant starter --previous-only
 python scripts/session.py test 13 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 13 --variant starter --previous-only
+& $py scripts/session.py test 13 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 1 new test fails](walkthrough/3-starter.png)
@@ -76,7 +111,13 @@ Open `sessions/13-reranking-and-query-rewriting/starter/src/copilot/` and make t
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- /dev/null sessions/13-reranking-and-query-rewriting/solution/src/copilot/rag/query.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- /dev/null sessions/13-reranking-and-query-rewriting/solution/src/copilot/rag/query.py
 ```
 
@@ -86,11 +127,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 13 --variant starter
 python scripts/session.py run 13 --variant starter
 python -m copilot rag-rerank-compare
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 13 --variant starter
+& $py scripts/session.py run 13 --variant starter
+& $py -m copilot rag-rerank-compare
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated comparison and lint](walkthrough/5-after.png)

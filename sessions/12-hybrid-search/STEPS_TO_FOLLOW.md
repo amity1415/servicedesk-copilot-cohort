@@ -11,18 +11,34 @@ Run every command from `servicedesk-copilot/` with the environment activated. Se
 7. Compare vector, keyword and hybrid on code and paraphrase subsets.
 8. Run the reference experiment:
 
+**macOS (Terminal)**
 ```bash
 python sessions/12-hybrid-search/reference.py
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py sessions/12-hybrid-search/reference.py
 ```
 
 9. Perform the deliberate failure exercise in the session README. Record the observed failure and the corrective change in `evidence.md`.
 10. Validate `Per-subset Recall@5, candidate IDs and a latency comparison`. The reference experiment alone is insufficient for any live-system requirement.
 11. Run regression checks:
 
+**macOS (Terminal)**
 ```bash
 python -m pytest --basetemp=.work/pytest
 ruff check .
 ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pytest --basetemp=.work/pytest
+& $py -m ruff check .
+& $py -m ruff format --check .
 ```
 
 12. Complete the evidence template, review the diff and commit only this increment and its reviewed evidence. Do not commit `.env`, runtime databases or tokens.

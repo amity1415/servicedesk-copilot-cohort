@@ -1,5 +1,7 @@
 # Session 15 walkthrough: RAG evaluation
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You evaluate the whole RAG pipeline on 100 reviewed cases, split into development and held-out sets. You compare the session 05 baseline with the current pipeline on four metrics, with paired bootstrap confidence intervals and saved failure examples.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,16 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 0: Prepare this session's dependencies
 
+**macOS (Terminal)**
 ```bash
 ls evals/rag_session15_reviewed.jsonl
 wc -l < evals/rag_session15_reviewed.jsonl
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Item evals/rag_session15_reviewed.jsonl
+(Get-Content evals/rag_session15_reviewed.jsonl | Measure-Object -Line).Lines
 ```
 
 ![Terminal: The 100-case reviewed dataset](walkthrough/0-prepare.png)
@@ -21,9 +30,17 @@ The reviewed dataset has 100 cases, one per line.
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 15
 python scripts/session.py test 15
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 15
+& $py scripts/session.py test 15
 ```
 
 ![Terminal: Finished example: evaluation report and 52 tests](walkthrough/1-finished.png)
@@ -32,8 +49,14 @@ The run prints the full evaluation report (trimmed in the screenshot). The test 
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-15/solution/rag-evaluate.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-15/solution/rag-evaluate.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Metrics per split with paired confidence intervals](walkthrough/2-inspect.png)
@@ -51,9 +74,17 @@ Faithfulness is 1.00 on both sides, because both pipelines quote their sources w
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 15 --variant starter --previous-only
 python scripts/session.py test 15 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 15 --variant starter --previous-only
+& $py scripts/session.py test 15 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 1 new test fails](walkthrough/3-starter.png)
@@ -72,7 +103,13 @@ Open `sessions/15-rag-evaluation/starter/src/copilot/` and make these changes in
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/15-rag-evaluation/starter/src/copilot/rag/loaders.py sessions/15-rag-evaluation/solution/src/copilot/rag/loaders.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/15-rag-evaluation/starter/src/copilot/rag/loaders.py sessions/15-rag-evaluation/solution/src/copilot/rag/loaders.py
 ```
 
@@ -82,11 +119,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 15 --variant starter
 python scripts/session.py run 15 --variant starter
 python -m copilot rag-evaluate
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 15 --variant starter
+& $py scripts/session.py run 15 --variant starter
+& $py -m copilot rag-evaluate
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated evaluation and lint](walkthrough/5-after.png)

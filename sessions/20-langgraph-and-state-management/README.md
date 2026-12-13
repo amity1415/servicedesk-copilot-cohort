@@ -21,6 +21,16 @@ Work through these implementation decisions: Compile typed graph state; separate
 Use the course Python environment with LangGraph and PostgreSQL support installed.
 Start the seeded database, then run both source trees against it.
 
+**macOS (Terminal)**
+```bash
+docker compose up -d db
+python scripts/session.py test 20 --variant starter --previous-only
+python scripts/session.py test 20
+python scripts/session.py run 20
+python -m copilot graph-verify
+```
+
+**Windows (PowerShell)**
 ```powershell
 docker compose up -d db
 python scripts/session.py test 20 --variant starter --previous-only

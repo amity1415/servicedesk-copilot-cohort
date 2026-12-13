@@ -1,5 +1,7 @@
 # Session 14 walkthrough: Grounded prompting with citations
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You add a versioned prompt that wraps retrieved sources in delimiters and asks for a structured answer with evidence. Then you validate what comes back: right shape, citations from the retrieved set, and quoted text that really appears in the source. If any check fails or the evidence is thin, the copilot abstains.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 14
 python scripts/session.py test 14
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 14
+& $py scripts/session.py test 14
 ```
 
 ![Terminal: Finished example: citation fixture and 51 tests](walkthrough/1-finished.png)
@@ -23,8 +33,14 @@ The log lines show requests to `https://fixture.invalid`. That address cannot ex
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-14/solution/rag-grounded-verify.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-14/solution/rag-grounded-verify.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Two cited answers and one abstention](walkthrough/2-inspect.png)
@@ -41,9 +57,17 @@ The report says `live_generation_verified: false` and `human_review_completed: f
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 14 --variant starter --previous-only
 python scripts/session.py test 14 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 14 --variant starter --previous-only
+& $py scripts/session.py test 14 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 1 new test fails](walkthrough/3-starter.png)
@@ -63,7 +87,13 @@ Open `sessions/14-grounded-prompting-with-citations/starter/src/copilot/` and ma
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- /dev/null sessions/14-grounded-prompting-with-citations/solution/src/copilot/rag/grounded.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- /dev/null sessions/14-grounded-prompting-with-citations/solution/src/copilot/rag/grounded.py
 ```
 
@@ -73,11 +103,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 14 --variant starter
 python scripts/session.py run 14 --variant starter
 python -m copilot rag-grounded-verify
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 14 --variant starter
+& $py scripts/session.py run 14 --variant starter
+& $py -m copilot rag-grounded-verify
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated verify and lint](walkthrough/5-after.png)

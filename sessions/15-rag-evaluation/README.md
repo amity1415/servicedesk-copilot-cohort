@@ -25,6 +25,13 @@ expected article IDs, reference excerpts and the reference answer.
 From the project root, run the integrated command and the independent lesson
 solution.
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python -m copilot rag-evaluate
+.venv/bin/python scripts/session.py run 15
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe -m copilot rag-evaluate
 .\.venv\Scripts\python.exe scripts/session.py run 15
@@ -54,6 +61,13 @@ case, verify the abstention expectation and empty source list. Set each row's
 `review_status` to `reviewed` and record the actual `reviewer`. Save the reviewed
 copy under `evals/rag_session15_reviewed.jsonl`.
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/complete_session.py 15 \
+  --evaluation-dataset evals/rag_session15_reviewed.jsonl
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/complete_session.py 15 `
   --evaluation-dataset evals/rag_session15_reviewed.jsonl

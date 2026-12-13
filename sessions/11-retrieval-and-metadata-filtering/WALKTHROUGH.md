@@ -1,5 +1,7 @@
 # Session 11 walkthrough: Retrieval and metadata filtering
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You make retrieval respect who is asking and what they use. Each document's OS, region, audience and policy status decide whether it can be a candidate at all, before any ranking happens. Superseded policy versions and IT-only runbooks never reach an employee.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 0: Prepare this session's dependencies
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[rag-local]"
 python -m copilot rag-model-prepare
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[rag-local]"
+& $py -m copilot rag-model-prepare
 ```
 
 ![Terminal: Encoder already prepared](walkthrough/0-prepare.png)
@@ -21,9 +31,17 @@ The encoder from session 08 is already cached, so this finishes at once.
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 11
 python scripts/session.py test 11
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 11
+& $py scripts/session.py test 11
 ```
 
 ![Terminal: Finished example: scope verification and 48 tests](walkthrough/1-finished.png)
@@ -32,9 +50,16 @@ The run reports `mode: metadata-visibility-verification`. The test command repor
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 head -4 data/policies/register.csv
 python -m json.tool reports/cohort/session-11/solution/rag-metadata-verify.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content data/policies/register.csv -TotalCount 4
+Get-Content reports/cohort/session-11/solution/rag-metadata-verify.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Policy register and visible documents per scope](walkthrough/2-inspect.png)
@@ -52,9 +77,17 @@ The Mac VPN article only appears for Mac users, and the 15 IT runbooks only appe
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 11 --variant starter --previous-only
 python scripts/session.py test 11 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 11 --variant starter --previous-only
+& $py scripts/session.py test 11 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 1 new test fails](walkthrough/3-starter.png)
@@ -73,7 +106,13 @@ Open `sessions/11-retrieval-and-metadata-filtering/starter/src/copilot/` and mak
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/11-retrieval-and-metadata-filtering/starter/src/copilot/rag/loaders.py sessions/11-retrieval-and-metadata-filtering/solution/src/copilot/rag/loaders.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/11-retrieval-and-metadata-filtering/starter/src/copilot/rag/loaders.py sessions/11-retrieval-and-metadata-filtering/solution/src/copilot/rag/loaders.py
 ```
 
@@ -83,11 +122,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 11 --variant starter
 python scripts/session.py run 11 --variant starter
 python -m copilot rag-metadata-verify
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 11 --variant starter
+& $py scripts/session.py run 11 --variant starter
+& $py -m copilot rag-metadata-verify
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated verify and lint](walkthrough/5-after.png)

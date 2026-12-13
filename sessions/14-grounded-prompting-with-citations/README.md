@@ -33,6 +33,15 @@ transcript records the model ID returned by the provider.
 
 Run the bounded acceptance check from the repository root.
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/verify_grounded_live.py --live \
+  --model gpt-6-luna --max-input-tokens 7000 \
+  --max-spend-usd 0.003 --input-usd-per-million 0.125 \
+  --output-usd-per-million 0.50
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/verify_grounded_live.py --live `
   --model gpt-6-luna --max-input-tokens 7000 `
@@ -60,7 +69,19 @@ excerpt with the cited source and applicable platform or error code, then
 records their name, verdicts, and notes in the review JSON. Leave its transcript
 hash and request IDs intact. With both verdicts supported, run:
 
+**macOS (Terminal)**
+```bash
+printf '%s: ' 'Saved live transcript path'
+read -r session14Transcript
+printf '%s: ' 'Completed human review path'
+read -r session14Review
+.venv/bin/python scripts/complete_session.py 14 --live-report "$session14Transcript" --human-review "$session14Review"
+```
+
+**Windows (PowerShell)**
 ```powershell
+$session14Transcript = Read-Host 'Saved live transcript path'
+$session14Review = Read-Host 'Completed human review path'
 .\.venv\Scripts\python.exe scripts/complete_session.py 14 `
   --live-report $session14Transcript --human-review $session14Review
 ```

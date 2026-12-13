@@ -1,5 +1,7 @@
 # Session 17 walkthrough: Agents versus workflows
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 This session builds a fixed workflow, not an agent: a password-reset request that looks up the employee, opens one ticket in the company ticketing system over HTTP, and is safe to repeat. A default-deny policy decides which actions are allowed.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,11 +12,21 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 0: Prepare this session's dependencies
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[postgres]"
 docker compose up -d --wait db ticketing
 docker compose exec -T db pg_isready -U copilot -d copilot
 curl --fail --silent --show-error http://127.0.0.1:8081/health
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[postgres]"
+docker compose up -d --wait db ticketing
+docker compose exec -T db pg_isready -U copilot -d copilot
+Invoke-RestMethod http://127.0.0.1:8081/health
 ```
 
 ![Terminal: PostgreSQL and the local ticketing service are ready](walkthrough/0-prepare.png)
@@ -23,19 +35,46 @@ curl --fail --silent --show-error http://127.0.0.1:8081/health
 
 **For this run:** Docker was not installed, so the ticketing service was started the way [its README](../../services/ticketing_mock/README.md) describes for running without Docker, with the same settings as the `ticketing` service in `docker-compose.yml`:
 
+**macOS (Terminal)**
 ```bash
 TICKETING_API_KEY=dev-ticketing-key TICKETING_SEED=data/tickets/open_tickets.json \
   TICKETING_EMPLOYEES=data/db/csv/employees.csv \
   uvicorn mockapi.main:app --app-dir services/ticketing_mock --host 127.0.0.1 --port 8081
 ```
 
+**Windows (PowerShell)**
+```powershell
+$saved_TICKETING_API_KEY = $env:TICKETING_API_KEY
+$saved_TICKETING_SEED = $env:TICKETING_SEED
+$saved_TICKETING_EMPLOYEES = $env:TICKETING_EMPLOYEES
+try {
+    $env:TICKETING_API_KEY = 'dev-ticketing-key'
+    $env:TICKETING_SEED = 'data/tickets/open_tickets.json'
+    $env:TICKETING_EMPLOYEES = 'data/db/csv/employees.csv'
+    $py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+    & $py -m uvicorn mockapi.main:app --app-dir services/ticketing_mock --host 127.0.0.1 --port 8081
+} finally {
+    $env:TICKETING_API_KEY = $saved_TICKETING_API_KEY
+    $env:TICKETING_SEED = $saved_TICKETING_SEED
+    $env:TICKETING_EMPLOYEES = $saved_TICKETING_EMPLOYEES
+}
+```
+
 The database accepts connections and the ticketing service reports `status: ok` with **60** seed tickets.
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 17
 python scripts/session.py test 17
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 17
+& $py scripts/session.py test 17
 ```
 
 ![Terminal: the workflow run, including the deliberate 503 outage, and 54 passing tests](walkthrough/1-finished.png)
@@ -44,8 +83,15 @@ The tests report **54 passed**. The run's log contains a `WARNING ... Password r
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -c "import json; r=json.load(open('reports/cohort/session-17/solution/workflow-verify.json')); print(json.dumps({k: r[k] for k in ('directory','workflow','outage','paid_calls')}, indent=2))"
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -c "import json; r=json.load(open('reports/cohort/session-17/solution/workflow-verify.json')); print(json.dumps({k: r[k] for k in ('directory','workflow','outage','paid_calls')}, indent=2))"
 ```
 
 ![Terminal: the workflow, replay and outage results from the report](walkthrough/2-inspect.png)
@@ -61,9 +107,17 @@ The full report also lists the action policy: reads are allowed, ticket writes a
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 17 --variant starter --previous-only
 python scripts/session.py test 17 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 17 --variant starter --previous-only
+& $py scripts/session.py test 17 --variant starter
 ```
 
 ![Terminal: 53 inherited tests pass; the new workflow test fails on the untouched starter](walkthrough/3-starter.png)
@@ -83,7 +137,13 @@ Open `sessions/17-agents-versus-workflows/starter/src/copilot/` and make these c
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- /dev/null sessions/17-agents-versus-workflows/solution/src/copilot/tools/ticketing.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- /dev/null sessions/17-agents-versus-workflows/solution/src/copilot/tools/ticketing.py
 ```
 
@@ -93,11 +153,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 17 --variant starter
 python scripts/session.py run 17 --variant starter
 python -m copilot workflow-verify
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 17 --variant starter
+& $py scripts/session.py run 17 --variant starter
+& $py -m copilot workflow-verify
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: 54 tests pass and both runs match](walkthrough/5-after.png)

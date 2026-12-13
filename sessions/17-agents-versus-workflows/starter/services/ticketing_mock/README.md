@@ -6,18 +6,38 @@ A stand-in for HelpHub, the company ticketing system. It is provided by the trai
 
 With Docker, from the repository root:
 
+**macOS (Terminal)**
 ```bash
+docker compose up ticketing
+```
+
+**Windows (PowerShell)**
+```powershell
 docker compose up ticketing
 ```
 
 Without Docker, from the repository root:
 
+**macOS (Terminal)**
 ```bash
 pip install -e ".[ticketing]"
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[ticketing]"
+```
+
+**macOS (Terminal)**
 ```bash
 uvicorn mockapi.main:app --app-dir services/ticketing_mock --port 8081
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m uvicorn mockapi.main:app --app-dir services/ticketing_mock --port 8081
 ```
 
 Interactive API documentation is at http://localhost:8081/docs. Every request except `/health` needs the header `X-API-Key: dev-ticketing-key`.
@@ -64,8 +84,14 @@ Faults apply to `/tickets` and `/assignment-groups`. Set them at start-up with e
 
 The timeout fault is the one that matters most: the ticket is created, but a client with a shorter timeout never sees the answer. If it retries without an idempotency key, it creates a duplicate.
 
+**macOS (Terminal)**
 ```bash
 curl -X PUT http://localhost:8081/admin/faults -H "X-API-Key: dev-ticketing-key" -H "Content-Type: application/json" -d "{\"error_rate\": 0.2, \"timeout_rate\": 0.1, \"timeout_seconds\": 20, \"seed\": 7}"
+```
+
+**Windows (PowerShell)**
+```powershell
+Invoke-RestMethod -Method PUT -Uri http://localhost:8081/admin/faults -Headers @{ 'X-API-Key' = 'dev-ticketing-key' } -ContentType 'application/json' -Body '{"error_rate": 0.2, "timeout_rate": 0.1, "timeout_seconds": 20, "seed": 7}'
 ```
 
 ## Data
@@ -74,6 +100,13 @@ The mock starts with the 60 open tickets in `data/tickets/open_tickets.json` and
 
 ## Tests
 
+**macOS (Terminal)**
 ```bash
 pytest services/ticketing_mock/tests
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pytest services/ticketing_mock/tests
 ```

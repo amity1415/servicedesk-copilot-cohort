@@ -21,6 +21,15 @@ Work through these implementation decisions: Implement model decision, validated
 From the repository root with the Python environment active, run the standalone
 and integrated checks.
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 19 --variant starter --previous-only
+python scripts/session.py test 19
+python scripts/session.py run 19
+python -m copilot react-verify
+```
+
+**Windows (PowerShell)**
 ```powershell
 python scripts/session.py test 19 --variant starter --previous-only
 python scripts/session.py test 19
@@ -42,6 +51,13 @@ The bounded runner uses the configured OpenAI key, GPT-6 Luna, and the
 synthetic laptop case with a spending cap of $0.02. It records each validated
 decision and the evidence received through the same authenticated HTTP route.
 
+**macOS (Terminal)**
+```bash
+python scripts/verify_react_live.py --max-spend-usd 0.02 --out reports/session19-live/run.json
+python scripts/complete_session.py 19 --diagnostic-evaluation reports/session19-live/run.json
+```
+
+**Windows (PowerShell)**
 ```powershell
 python scripts/verify_react_live.py --max-spend-usd 0.02 --out reports/session19-live/run.json
 python scripts/complete_session.py 19 --diagnostic-evaluation reports/session19-live/run.json

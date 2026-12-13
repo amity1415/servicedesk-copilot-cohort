@@ -1,5 +1,7 @@
 # Session 16 walkthrough: RAG as a FastAPI service
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 In this session the RAG pipeline becomes an HTTP service. You add typed `/ask` and `/health` routes, bearer-token sign-in, request IDs, an ingestion route only an admin can use, and a Streamlit chat page that keeps its citations.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 16
 python scripts/session.py test 16
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 16
+& $py scripts/session.py test 16
 ```
 
 ![Terminal: the finished RAG service run and its 53 passing tests](walkthrough/1-finished.png)
@@ -21,8 +31,15 @@ The run starts the service on a local port and sends it the verification request
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -c "import json; r=json.load(open('reports/cohort/session-16/solution/rag-http-verify.json')); print(json.dumps({k: r[k] for k in ('health','requests','ui','paid_calls')}, indent=2))"
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -c "import json; r=json.load(open('reports/cohort/session-16/solution/rag-http-verify.json')); print(json.dumps({k: r[k] for k in ('health','requests','ui','paid_calls')}, indent=2))"
 ```
 
 ![Terminal: health, refused requests and UI citations from the report](walkthrough/2-inspect.png)
@@ -36,9 +53,17 @@ Check these results:
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 16 --variant starter --previous-only
 python scripts/session.py test 16 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 16 --variant starter --previous-only
+& $py scripts/session.py test 16 --variant starter
 ```
 
 ![Terminal: 52 inherited tests pass; the new API test fails on the untouched starter](walkthrough/3-starter.png)
@@ -58,7 +83,13 @@ Open `sessions/16-rag-as-a-fastapi-service/starter/src/copilot/` and make these 
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- /dev/null sessions/16-rag-as-a-fastapi-service/solution/src/copilot/api/http.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- /dev/null sessions/16-rag-as-a-fastapi-service/solution/src/copilot/api/http.py
 ```
 
@@ -68,11 +99,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 16 --variant starter
 python scripts/session.py run 16 --variant starter
 python -m copilot rag-http-verify
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 16 --variant starter
+& $py scripts/session.py run 16 --variant starter
+& $py -m copilot rag-http-verify
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: 53 tests pass and both runs match](walkthrough/5-after.png)
@@ -83,6 +124,7 @@ Your starter now reports **53 passed**, and its run writes a report identical to
 
 This step uses two terminals. Stop anything already using ports 8082 and 8501 first. In **Terminal A**, export your completed starter to its own folder, give it its own environment and start its API:
 
+**macOS (Terminal)**
 ```bash
 learner=".work/session-16-$(uuidgen)"
 python scripts/session.py export 16 --variant starter --out "$learner"
@@ -94,12 +136,33 @@ export COPILOT_AUTH_TOKENS='{"course-mac":"E1261","course-windows":"E1068"}'
 .venv/bin/python -m copilot serve --host 127.0.0.1 --port 8082
 ```
 
+**Windows (PowerShell)**
+```powershell
+$learner = '.work/session-16-' + [guid]::NewGuid().ToString('N')
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py export 16 --variant starter --out "$learner"
+Set-Location $learner
+Get-Location
+python -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+$env:COPILOT_AUTH_TOKENS = '{"course-mac":"E1261","course-windows":"E1068"}'
+& .\.venv\Scripts\python.exe -m copilot serve --host 127.0.0.1 --port 8082
+```
+
 In **Terminal B**, go to the folder that `pwd` printed, check the API and start the chat UI:
 
+**macOS (Terminal)**
 ```bash
 cd 'YOUR_EXPORTED_PATH'
 curl --fail --silent --show-error http://127.0.0.1:8082/health
 .venv/bin/python -m streamlit run src/copilot/ui/chat.py
+```
+
+**Windows (PowerShell)**
+```powershell
+Set-Location 'YOUR_EXPORTED_PATH'
+Invoke-RestMethod http://127.0.0.1:8082/health
+& .\.venv\Scripts\python.exe -m streamlit run src/copilot/ui/chat.py
 ```
 
 ![Terminal: the exported learner app's API and chat UI running](walkthrough/6-app.png)

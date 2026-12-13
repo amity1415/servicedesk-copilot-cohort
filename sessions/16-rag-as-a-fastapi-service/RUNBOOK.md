@@ -8,6 +8,15 @@ In VS Code, choose **File → Open Folder** and select the repository. Choose
 **Terminal → New Terminal** and use PowerShell. Paste one command at a time.
 Keep the terminal at the repository root, even when editing session files.
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+python --version
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -28,6 +37,7 @@ Open the checkout in VS Code. In a terminal at the repository root, follow the
 you still need to create the environment. Run these commands to prepare the
 lesson, check the finished example and verify the inherited baseline.
 
+**macOS (Terminal)**
 ```bash
 source .venv/bin/activate
 python --version
@@ -37,13 +47,32 @@ python -m json.tool reports/cohort/session-16/solution/rag-http-verify.json
 python scripts/session.py test 16 --variant starter --previous-only
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+& $py scripts/session.py run 16
+& $py scripts/session.py test 16
+Get-Content reports/cohort/session-16/solution/rag-http-verify.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
+& $py scripts/session.py test 16 --variant starter --previous-only
+```
+
 Before editing, run the first command below to see the expected starter
 failure for this lesson. After Step 4, rerun it and continue once it passes.
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 16 --variant starter
 python scripts/session.py run 16 --variant starter
 python -m copilot rag-http-verify
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 16 --variant starter
+& $py scripts/session.py run 16 --variant starter
+& $py -m copilot rag-http-verify
 ```
 
 Use Steps 2 and 5 below to identify the output to inspect. The PowerShell
@@ -54,6 +83,13 @@ inspection commands display selected fields from the same output.
 The first command runs the completed lesson. The second checks it with
 pytest. Wait for the PowerShell prompt before moving to the next command.
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py run 16
+python scripts/session.py test 16
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py run 16
 & $py scripts/session.py test 16
@@ -61,6 +97,14 @@ pytest. Wait for the PowerShell prompt before moving to the next command.
 
 Inspect the output:
 
+**macOS (Terminal)**
+```bash
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); print(json.dumps(r["health"], indent=2))' 'reports/cohort/session-16/solution/rag-http-verify.json'
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); print(json.dumps(r["requests"], indent=2))' 'reports/cohort/session-16/solution/rag-http-verify.json'
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); print(json.dumps(r["ui"], indent=2))' 'reports/cohort/session-16/solution/rag-http-verify.json'
+```
+
+**Windows (PowerShell)**
 ```powershell
 $r = Get-Content 'reports/cohort/session-16/solution/rag-http-verify.json' -Raw | ConvertFrom-Json
 $r.health | Format-List
@@ -74,6 +118,13 @@ Check basic readiness, permissions and the UI walkthrough for Mac VPN and Window
 
 ## 3. Run the learner's tests
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 16 --variant starter --previous-only
+python scripts/session.py test 16 --variant starter
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 16 --variant starter --previous-only
 & $py scripts/session.py test 16 --variant starter
@@ -119,6 +170,15 @@ failure exercise and full exit criteria.
 
 ## 5. Run your code and check the result
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 16 --variant starter
+python scripts/session.py run 16 --variant starter
+ls -l 'reports/cohort/session-16/starter/rag-http-verify.json'
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 16 --variant starter
 & $py scripts/session.py run 16 --variant starter
@@ -131,6 +191,12 @@ observed results in [evidence.md](evidence.md).
 
 To compare with the root application, run:
 
+**macOS (Terminal)**
+```bash
+python -m copilot rag-http-verify
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m copilot rag-http-verify
 ```
@@ -145,6 +211,22 @@ Use two terminals. Close any existing learner API or Streamlit process with
 the repository root, export your completed starter to a fresh folder and
 give it its own Python environment:
 
+**macOS (Terminal)**
+```bash
+repo="$(pwd)"
+name="session-16-$(uuidgen | tr -d - | cut -c1-8)"
+learner="$repo/.work/$name"
+python scripts/session.py export 16 --variant starter --out $learner
+cd "$learner"
+pwd
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+export COPILOT_AUTH_TOKENS='{"course-mac":"E1261","course-windows":"E1068"}'
+python -m copilot serve --host 127.0.0.1 --port 8082
+```
+
+**Windows (PowerShell)**
 ```powershell
 $repo = (Get-Location).Path
 $name = 'session-16-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
@@ -163,6 +245,14 @@ Leave Terminal A running. In **Terminal B**, change to the folder printed by
 `Get-Location` in Terminal A. Paste that exact path in place of
 `YOUR_EXPORTED_PATH`.
 
+**macOS (Terminal)**
+```bash
+cd 'YOUR_EXPORTED_PATH'
+curl --fail --silent --show-error http://127.0.0.1:8082/health
+.venv/bin/python -m streamlit run src/copilot/ui/chat.py
+```
+
+**Windows (PowerShell)**
 ```powershell
 Set-Location 'YOUR_EXPORTED_PATH'
 Invoke-RestMethod http://127.0.0.1:8082/health
@@ -172,6 +262,7 @@ Invoke-RestMethod http://127.0.0.1:8082/health
 **macOS Terminal A.** From the repository root with the course environment
 activated, export the starter and start its API.
 
+**macOS (Terminal)**
 ```bash
 learner=".work/session-16-$(uuidgen)"
 python scripts/session.py export 16 --variant starter --out "$learner"
@@ -183,13 +274,34 @@ export COPILOT_AUTH_TOKENS='{"course-mac":"E1261","course-windows":"E1068"}'
 .venv/bin/python -m copilot serve --host 127.0.0.1 --port 8082
 ```
 
+**Windows (PowerShell)**
+```powershell
+$learner = '.work/session-16-' + [guid]::NewGuid().ToString('N')
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py export 16 --variant starter --out "$learner"
+Set-Location $learner
+Get-Location
+python -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+$env:COPILOT_AUTH_TOKENS = '{"course-mac":"E1261","course-windows":"E1068"}'
+& .\.venv\Scripts\python.exe -m copilot serve --host 127.0.0.1 --port 8082
+```
+
 **macOS Terminal B.** Replace `YOUR_EXPORTED_PATH` with the path printed by
 `pwd` in Terminal A.
 
+**macOS (Terminal)**
 ```bash
 cd 'YOUR_EXPORTED_PATH'
 curl --fail --silent --show-error http://127.0.0.1:8082/health
 .venv/bin/python -m streamlit run src/copilot/ui/chat.py
+```
+
+**Windows (PowerShell)**
+```powershell
+Set-Location 'YOUR_EXPORTED_PATH'
+Invoke-RestMethod http://127.0.0.1:8082/health
+& .\.venv\Scripts\python.exe -m streamlit run src/copilot/ui/chat.py
 ```
 
 1. Open `http://localhost:8501`. Set **API URL** to

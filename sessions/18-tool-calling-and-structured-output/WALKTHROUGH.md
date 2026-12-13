@@ -1,5 +1,7 @@
 # Session 18 walkthrough: Tool calling and structured output
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 This session gives the service desk typed tools: KB search, employee and asset lookup, service status, and ticket create and update. Every tool checks who is calling and which assets they own before it returns a record or writes anything. A model's proposed ticket draft is validated against a schema, with one repair attempt allowed.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 18
 python scripts/session.py test 18
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 18
+& $py scripts/session.py test 18
 ```
 
 ![Terminal: the tool run and 56 passing tests](walkthrough/1-finished.png)
@@ -21,8 +31,15 @@ The run calls the tools through a local HTTP service, and no paid model is calle
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -c "import json; r=json.load(open('reports/cohort/session-18/solution/tools-verify.json')); print(json.dumps({k: r[k] for k in ('search_documents','incident_ids','paid_calls','rejected_calls','ticket')}, indent=2))"
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -c "import json; r=json.load(open('reports/cohort/session-18/solution/tools-verify.json')); print(json.dumps({k: r[k] for k in ('search_documents','incident_ids','paid_calls','rejected_calls','ticket')}, indent=2))"
 ```
 
 ![Terminal: allowed and refused tool calls from the report](walkthrough/2-inspect.png)
@@ -38,9 +55,17 @@ The full report also shows the tool lists: employees get five tools, and analyst
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 18 --variant starter --previous-only
 python scripts/session.py test 18 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 18 --variant starter --previous-only
+& $py scripts/session.py test 18 --variant starter
 ```
 
 ![Terminal: 54 inherited tests pass; 2 new tool tests fail on the untouched starter](walkthrough/3-starter.png)
@@ -60,7 +85,13 @@ Open `sessions/18-tool-calling-and-structured-output/starter/src/copilot/` and m
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/18-tool-calling-and-structured-output/starter/src/copilot/tools/ticketing.py sessions/18-tool-calling-and-structured-output/solution/src/copilot/tools/ticketing.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/18-tool-calling-and-structured-output/starter/src/copilot/tools/ticketing.py sessions/18-tool-calling-and-structured-output/solution/src/copilot/tools/ticketing.py
 ```
 
@@ -70,11 +101,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 18 --variant starter
 python scripts/session.py run 18 --variant starter
 python -m copilot tools-verify
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 18 --variant starter
+& $py scripts/session.py run 18 --variant starter
+& $py -m copilot tools-verify
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: 56 tests pass and both runs match](walkthrough/5-after.png)

@@ -20,6 +20,15 @@ Work through these implementation decisions: Define typed TicketDraft; expose se
 
 From the repository root with the Python environment activated, run the local checks.
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 18 --variant starter --previous-only
+python scripts/session.py test 18
+python scripts/session.py run 18
+python -m copilot tools-verify
+```
+
+**Windows (PowerShell)**
 ```powershell
 python scripts/session.py test 18 --variant starter --previous-only
 python scripts/session.py test 18
@@ -43,6 +52,13 @@ The live runner uses the configured OpenAI key and GPT-6 Luna with a spending
 cap of $0.08. It evaluates the ten tool labels and twenty draft prompts in the
 frozen synthetic fixture. [Evaluation fixture](../../evals/session18_tools.json)
 
+**macOS (Terminal)**
+```bash
+python scripts/verify_tools_live.py --max-spend-usd 0.08 --out reports/session18-live/run.json
+python scripts/complete_session.py 18 --tool-evaluation reports/session18-live/run.json
+```
+
+**Windows (PowerShell)**
 ```powershell
 python scripts/verify_tools_live.py --max-spend-usd 0.08 --out reports/session18-live/run.json
 python scripts/complete_session.py 18 --tool-evaluation reports/session18-live/run.json
