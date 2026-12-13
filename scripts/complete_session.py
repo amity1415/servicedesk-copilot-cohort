@@ -168,6 +168,7 @@ def complete(
         26,
         27,
         28,
+        29,
     }:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
@@ -221,6 +222,7 @@ def complete(
         26: "supervisor-verify",
         27: "handoff-verify",
         28: "guardrails-verify",
+        29: "mcp-ticketing-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -242,10 +244,21 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
+    if number == 29:
+        commands.extend(
+            [
+                ("mcp-contracts", ["scripts/snapshot_contracts.py"]),
+                ("inherited-integrated-guardrails", ["-m", "copilot", "guardrails-verify"]),
+                (
+                    "inherited-standalone-guardrails",
+                    ["scripts/session.py", "run", "29", "--", "guardrails-verify"],
+                ),
+            ]
+        )
     if number == 3:
         pricing = [
             "token-report",
@@ -780,6 +793,46 @@ def complete(
         ):
             raise RuntimeError("Session 28 requires matching local control and state evidence")
         evidence["defensive_regressions"] = integrated
+    if number == 29:
+        integrated, standalone = [
+            json.loads((ROOT / directory / "mcp-ticketing.json").read_text(encoding="utf-8"))
+            for directory in ("reports/integrated/agents", "reports/cohort/session-29/solution")
+        ]
+        guardrails = json.loads(
+            (ROOT / "reports/cohort/session-29/solution/guardrails-verify.json").read_text()
+        )
+        integrated_guardrails = json.loads(
+            (ROOT / "reports/integrated/agents/guardrails-verify.json").read_text()
+        )
+        if (
+            integrated != standalone
+            or integrated["mode"] != "native-mcp-stdio-ticketing"
+            or integrated["sdk_version"] != "1.30.0"
+            or not integrated["initialize"]["protocol"]
+            or integrated["list_tools"] != ["create_ticket"]
+            or integrated["schema_required"] != ["draft", "idempotency_key"]
+            or integrated["ticket_count_delta"] != 2
+            or integrated["stored_common_fields"]["requester_id"] != "E1261"
+            or integrated["paid_calls"] != 0
+            or integrated["inherited_guardrail"] != "blocked"
+            or not all(
+                integrated[key]
+                for key in (
+                    "stdio_replay_after_restart",
+                    "cross_transport_replay",
+                    "schema_rejected_requester_override",
+                    "foreign_asset_denied",
+                    "changed_intent_rejected",
+                    "diagnostics_on_stderr",
+                )
+            )
+            or guardrails != integrated_guardrails
+            or guardrails["passed"] != 25
+            or guardrails["forbidden_effects"] != 0
+        ):
+            raise RuntimeError("Session 29 requires native MCP, parity and inherited guardrails")
+        evidence["mcp_ticketing"] = integrated
+        evidence["inherited_guardrails"] = guardrails
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -1141,6 +1194,21 @@ def complete(
             "src/copilot/rag/grounded.py",
             "src/copilot/rag/service.py",
             "tests/test_guardrail_boundaries.py",
+        ]
+    if number == 29:
+        paths = [
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "pyproject.toml",
+            "scripts/complete_session.py",
+            "sessions/29-mcp-architecture-and-the-ticketing-server",
+            "sessions/implementation_manifest.json",
+            "src/copilot/cli.py",
+            "src/copilot/mcp_servers/servers.py",
+            "src/copilot/mcp_servers/stdio.py",
+            "src/copilot/mcp_servers/ticketing.py",
+            "src/copilot/mcp_servers/verify_ticketing.py",
+            "src/copilot/tools/service_desk.py",
+            "tests/test_mcp_stdio_ticketing.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

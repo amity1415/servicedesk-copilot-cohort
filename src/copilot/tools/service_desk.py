@@ -122,7 +122,13 @@ class ServiceDeskTools:
         ]
 
     def execute(
-        self, actor: str, name: str, arguments: dict, *, idempotency_key: str | None = None
+        self,
+        actor: str,
+        name: str,
+        arguments: dict,
+        *,
+        idempotency_key: str | None = None,
+        namespace_ticket_intent: bool = True,
     ) -> dict:
         spec = TOOLS[name]
         employee = self.directory.employee(actor)
@@ -162,5 +168,7 @@ class ServiceDeskTools:
             raise PermissionError("ticket asset is outside the requester's scope")
         if not idempotency_key or not idempotency_key.strip():
             raise MissingIdempotencyKey("provide an idempotency key when creating a ticket")
+        if not namespace_ticket_intent:
+            return self.ticketing.create(actor, request.draft, idempotency_key)
         digest = sha256(f"{actor}\0{idempotency_key}".encode()).hexdigest()
         return self.ticketing.create(actor, request.draft, f"service-desk:{digest}")

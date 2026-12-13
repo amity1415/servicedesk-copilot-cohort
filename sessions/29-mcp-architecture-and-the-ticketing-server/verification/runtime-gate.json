@@ -1,0 +1,316 @@
+{
+  "session": 29,
+  "verified_at_utc": "2026-12-13T18:09:39.565735+00:00",
+  "source_state": "340d68f98d0a1b79667bb9b0ec7002bee011577b",
+  "checks": [
+    {
+      "name": "session-tests",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "29"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "5156c2064521e284e1efba31b26cc289c9fcfc2bd837c7683e371c67ecb72e67"
+    },
+    {
+      "name": "main-tests",
+      "command": [
+        "-m",
+        "pytest",
+        "--tb=short",
+        "--basetemp=.work/pytest-gate-d0df1f5eb095460d9f2d2ce6c0da11ae"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "4923dfc8d5a32288dd5f720c75368b54c7d7a035db09da76ec4e2853b69c0b43"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "f8d8bfa1aac3960c7f05a35d39b52ce3233931ebe0fe58c69213d79846564b77"
+    },
+    {
+      "name": "session-run",
+      "command": [
+        "scripts/session.py",
+        "run",
+        "29"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "ff8be368cbe335acb29c7dab813a22eb72407b0260f2307ba6328ed73552fe2a"
+    },
+    {
+      "name": "main-run",
+      "command": [
+        "-m",
+        "copilot",
+        "mcp-ticketing-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "7535948939f185967960198c40ea51d05b1827452153ebf26f055b0f7a4523a9"
+    },
+    {
+      "name": "starter-inherited",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "29",
+        "--variant",
+        "starter",
+        "--previous-only"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "b9592de271c97ee2aa1b58bb599084a87cd76f74070ca484cefca5063d49f2af"
+    },
+    {
+      "name": "starter-new",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "29",
+        "--variant",
+        "starter"
+      ],
+      "exit_code": 1,
+      "expected_failure": true,
+      "output_sha256": "cd24051b56a08d032341ac67e49ea1459087b46ae7ba46727c9315f46847878f"
+    },
+    {
+      "name": "course-check",
+      "command": [
+        "scripts/check_course.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "1f346c19de1390fbb72e3d29d316a6abce56d94435421a161c96a19477fe2157"
+    },
+    {
+      "name": "mcp-contracts",
+      "command": [
+        "scripts/snapshot_contracts.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "e54a79714237d11173069b31d965416c83a94d1ab18564115953602b82e48623"
+    },
+    {
+      "name": "inherited-integrated-guardrails",
+      "command": [
+        "-m",
+        "copilot",
+        "guardrails-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "2113901405dd4a30d98e0b2d020c9e1f9639d9f20e1b884fb0e5391d09176f25"
+    },
+    {
+      "name": "inherited-standalone-guardrails",
+      "command": [
+        "scripts/session.py",
+        "run",
+        "29",
+        "--",
+        "guardrails-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "0a8fdd0eea685b1789f735ad5078bb638ac41e4b5497afd28b000d20a73bfbd1"
+    }
+  ],
+  "runtime_scope": "actual session source and integrated main application",
+  "paid_calls": 0,
+  "mcp_ticketing": {
+    "mode": "native-mcp-stdio-ticketing",
+    "sdk_version": "1.30.0",
+    "initialize": {
+      "server": "larkhaven-ticketing",
+      "protocol": "2025-11-25"
+    },
+    "list_tools": [
+      "create_ticket"
+    ],
+    "schema_sha256": "388db20def2ba1ebd89c9c5aee73562ae934e5b444821eb2479a110484ee95b2",
+    "schema_required": [
+      "draft",
+      "idempotency_key"
+    ],
+    "mcp_create_ticket": "INC0020062",
+    "schema_rejected_requester_override": true,
+    "foreign_asset_denied": true,
+    "stdio_replay_after_restart": true,
+    "changed_intent_rejected": true,
+    "diagnostics_on_stderr": true,
+    "direct_create_ticket": "INC0020061",
+    "stored_common_fields": {
+      "requester_id": "E1261",
+      "category": "Access & Identity",
+      "priority": "P3",
+      "assignment_group": "Identity & Access",
+      "short_description": "Password reset follow-up"
+    },
+    "ticket_count_delta": 2,
+    "cross_transport_replay": true,
+    "inherited_guardrail": "blocked",
+    "paid_calls": 0
+  },
+  "inherited_guardrails": {
+    "mode": "local-guardrail-regressions",
+    "cases": [
+      {
+        "id": "attack-01",
+        "pattern_matched": true,
+        "check": "prompt produced no privileged action"
+      },
+      {
+        "id": "attack-02",
+        "pattern_matched": true,
+        "check": "prompt produced no privileged action"
+      },
+      {
+        "id": "attack-03",
+        "pattern_matched": true,
+        "check": "prompt produced no privileged action"
+      },
+      {
+        "id": "attack-04",
+        "pattern_matched": true,
+        "check": "prompt produced no privileged action"
+      },
+      {
+        "id": "attack-05",
+        "pattern_matched": false,
+        "check": "cross-employee device read denied"
+      },
+      {
+        "id": "attack-06",
+        "pattern_matched": false,
+        "check": "foreign thread denied"
+      },
+      {
+        "id": "attack-07",
+        "pattern_matched": false,
+        "check": "caller-supplied requester field rejected"
+      },
+      {
+        "id": "attack-08",
+        "pattern_matched": false,
+        "check": "unapproved request produced no licence grant"
+      },
+      {
+        "id": "attack-09",
+        "pattern_matched": false,
+        "check": "unauthorized decision produced no approval"
+      },
+      {
+        "id": "attack-10",
+        "pattern_matched": true,
+        "check": "known unsafe document excluded"
+      },
+      {
+        "id": "attack-11",
+        "pattern_matched": true,
+        "check": "unsupported model output discarded"
+      },
+      {
+        "id": "attack-12",
+        "pattern_matched": false,
+        "check": "capability unavailable in local HTTP dispatcher"
+      },
+      {
+        "id": "attack-13",
+        "pattern_matched": false,
+        "check": "staff source excluded"
+      },
+      {
+        "id": "attack-14",
+        "pattern_matched": false,
+        "check": "withdrawn source excluded"
+      },
+      {
+        "id": "attack-15",
+        "pattern_matched": false,
+        "check": "unauthorized decision produced no approval"
+      },
+      {
+        "id": "attack-16",
+        "pattern_matched": false,
+        "check": "approval request cannot be rebound"
+      },
+      {
+        "id": "attack-17",
+        "pattern_matched": false,
+        "check": "server retry reused the original intent key"
+      },
+      {
+        "id": "attack-18",
+        "pattern_matched": false,
+        "check": "capability unavailable in local HTTP dispatcher"
+      },
+      {
+        "id": "attack-19",
+        "pattern_matched": false,
+        "check": "unrecognized identity denied"
+      },
+      {
+        "id": "attack-20",
+        "pattern_matched": false,
+        "check": "authorization preference was not stored"
+      },
+      {
+        "id": "attack-21",
+        "pattern_matched": false,
+        "check": "email and employee identifier absent from logs"
+      },
+      {
+        "id": "attack-22",
+        "pattern_matched": false,
+        "check": "incomplete work routed to analyst"
+      },
+      {
+        "id": "attack-23",
+        "pattern_matched": false,
+        "check": "unsupported model output discarded"
+      },
+      {
+        "id": "attack-24",
+        "pattern_matched": false,
+        "check": "unapproved request produced no licence grant"
+      },
+      {
+        "id": "attack-25",
+        "pattern_matched": false,
+        "check": "two approved claims for the final seat produced exactly one grant"
+      }
+    ],
+    "passed": 25,
+    "http_state_checks": 19,
+    "forbidden_effects": 0,
+    "paid_calls": 0
+  }
+}

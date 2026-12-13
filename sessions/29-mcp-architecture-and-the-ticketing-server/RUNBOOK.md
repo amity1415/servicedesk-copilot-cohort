@@ -1,158 +1,114 @@
-# 29 terminal and coding runbook
+# Session 29 — MCP Architecture and the Ticketing Server
 
-Open the [lesson](README.md) and [numbered build steps](STEPS_TO_FOLLOW.md). Start from the repository root
-with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learner-checkout)
-installed. In PowerShell, run these three lines to confirm the folder and
-use its Python interpreter:
+Build on [Session 28](../28-guardrails-and-prompt-injection-defence/RUNBOOK.md).
+Use the MCP Python SDK to start a separate ticketing process over stdio.
+The host sets the employee identity and the tools reuse the direct route’s
+validation, asset scope and durable ticket intent. The verifier starts a
+seeded loopback ticketing mock and a local API. No Docker service, provider
+key or paid calls are required.
+
+## 1. Prepare the environment and run the solution
+
+Open the repository root. Follow the [macOS installation guide](../00-software-installation/RUNBOOK-MACOS.md)
+or [Windows installation guide](../00-software-installation/RUNBOOK-WINDOWS.md)
+on a fresh checkout. The `protocols` extra pins MCP SDK 1.30.0.
 
 **macOS (Terminal)**
 ```bash
-pwd
-ls -l pyproject.toml
 source .venv/bin/activate
+python -m pip install -e ".[dev,ticketing,course,agents,postgres,protocols]"
+export COPILOT_ANSWER_MODE=extractive
+export COPILOT_RETRIEVAL_BACKEND=tfidf
+export COPILOT_TRANSPORT=direct
+python scripts/session.py run 29
+python scripts/session.py test 29
+python -m json.tool reports/cohort/session-29/solution/mcp-ticketing.json
 ```
 
 **Windows (PowerShell)**
 ```powershell
-Get-Location
-Get-Item pyproject.toml
 $py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -e ".[dev,ticketing,course,agents,postgres,protocols]"
+$env:COPILOT_ANSWER_MODE = 'extractive'
+$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
+$env:COPILOT_TRANSPORT = 'direct'
+& $py scripts/session.py run 29
+& $py scripts/session.py test 29
+Get-Content reports/cohort/session-29/solution/mcp-ticketing.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
-## 1. Run the supplied reference and check the existing behavior
+The [standalone reference launcher](reference.py) runs the same cumulative solution.
+
+## 2. Verify inherited behavior and observe the starter failure
 
 **macOS (Terminal)**
 ```bash
-python sessions/29-mcp-architecture-and-the-ticketing-server/reference.py
-cat reports/sessions/29.json
-python -m pytest tests/test_sdk_client.py::test_real_mcp_client_and_server_over_asgi_http
+python scripts/session.py test 29 --variant starter --previous-only
+python scripts/session.py test 29 --variant starter
 ```
 
 **Windows (PowerShell)**
 ```powershell
-& $py sessions/29-mcp-architecture-and-the-ticketing-server/reference.py
-Get-Content reports/sessions/29.json
-& $py -m pytest tests/test_sdk_client.py::test_real_mcp_client_and_server_over_asgi_http
+& $py scripts/session.py test 29 --variant starter --previous-only
+& $py scripts/session.py test 29 --variant starter
 ```
 
-The JSON report describes the scope of the reference. The test command checks
-the existing behaviors shown above. The later lessons use the shared source
-tree for coding. Use a learner branch and keep the preceding work in that
-branch.
+The [new acceptance test](starter/tests/test_mcp_stdio_ticketing.py) starts an
+SDK client. It fails when the starter child cannot load the ticketing server
+module. Its inherited tests should still pass.
 
-## 2. Implement the lab
+## 3. Implement the child and run it against the direct baseline
 
-1. Open the repository root in VS Code. Open the source entry points below
-   and read the existing behavior.
-2. Read [the numbered steps](STEPS_TO_FOLLOW.md) and the
-   [deliberate failure exercise](README.md#deliberate-failure-exercise).
-   Add the expected outcome as a focused test before changing the feature.
-3. Edit one operation at a time, save with **Ctrl+S**, and rerun the targeted
-   test command from Step 1. Run your new test as well. Keep the checks from
-   earlier sessions passing.
+| Order | Reference | Coding steps |
+| --- | --- | --- |
+| 1 | [Starter dispatcher](starter/src/copilot/tools/service_desk.py) · [Solution dispatcher](solution/src/copilot/tools/service_desk.py) | Trace bearer identity, role policy, draft validation, owned-asset scope and the idempotency key through the existing dispatcher. Keep the new stdio path on the same requester-scoped key as direct HTTP. |
+| 2 | [Stdio server](solution/src/copilot/mcp_servers/ticketing.py) | Load the actor and data paths from host-supplied configuration. Register a typed `create_ticket` tool that accepts the draft and intent key and binds the requester on the server. Attach the durable intent store and enable structured SDK output. |
+| 3 | [SDK client](solution/src/copilot/mcp_servers/stdio.py) | Read how the supplied harness launches the isolated child, initializes a client session with a timeout, and sends diagnostics to stderr. The child’s stdout carries protocol messages. |
+| 4 | [Verifier](solution/src/copilot/mcp_servers/verify_ticketing.py) · [Solution CLI](solution/src/copilot/cli.py) | Register the learner CLI command. Follow the supplied verifier through initialization, tool listing, schema validation, a persisted write, child restart, and replay across transports. |
+| 5 | [SDK acceptance test](solution/tests/test_mcp_stdio_ticketing.py) | Confirm the requester field is server-owned, a foreign asset is denied, a changed draft cannot reuse the key, and retry leaves no extra ticket. |
 
-- [src/copilot/mcp_servers/servers.py ](../../src/copilot/mcp_servers/servers.py)
-- [src/copilot/mcp_servers/client.py ](../../src/copilot/mcp_servers/client.py)
-
-Work through these changes in order:
-
-1. Pin MCP v1 SDK.
-2. Create stdio ticketing server.
-3. Register typed create tool.
-4. Inspect tool schema.
-5. Connect actual SDK client.
-6. Compare direct and MCP ticket outcomes.
-
-## 3. Check the lab result
-
-The SDK test exercises HTTP in process. For the lesson's stdio exercise, use the terminal and client instructions below.
-
-Start the ticketing mock and use the SDK to launch the stdio process,
-initialize a session, and list the tools:
+Compare each changed line of the dispatcher in either shell. Git exits with
+code 1 when it finds differences. Follow the source links for the new files.
 
 **macOS (Terminal)**
 ```bash
-docker compose up -d --wait ticketing
-curl --fail --silent --show-error http://127.0.0.1:8081/health
-python - <<'PY'
-import asyncio
-import sys
-
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
-
-
-async def main():
-    server = StdioServerParameters(
-        command=sys.executable,
-        args=["-m", "copilot.mcp_servers.servers", "ticketing"],
-        env={
-            "COPILOT_ACTOR": "E1261",
-            "COPILOT_TICKETING_API_KEY": "dev-ticketing-key",
-        },
-    )
-    async with stdio_client(server) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            tools = await session.list_tools()
-            print([tool.name for tool in tools.tools])
-
-
-asyncio.run(main())
-PY
+git diff --no-index -- sessions/29-mcp-architecture-and-the-ticketing-server/starter/src/copilot/tools/service_desk.py sessions/29-mcp-architecture-and-the-ticketing-server/solution/src/copilot/tools/service_desk.py
 ```
 
 **Windows (PowerShell)**
 ```powershell
-docker compose up -d --wait ticketing
-Invoke-RestMethod http://127.0.0.1:8081/health
-@'
-import asyncio
-import sys
-
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
-
-
-async def main():
-    server = StdioServerParameters(
-        command=sys.executable,
-        args=["-m", "copilot.mcp_servers.servers", "ticketing"],
-        env={
-            "COPILOT_ACTOR": "E1261",
-            "COPILOT_TICKETING_API_KEY": "dev-ticketing-key",
-        },
-    )
-    async with stdio_client(server) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            tools = await session.list_tools()
-            print([tool.name for tool in tools.tools])
-
-
-asyncio.run(main())
-'@ | & $py -
+git diff --no-index -- sessions/29-mcp-architecture-and-the-ticketing-server/starter/src/copilot/tools/service_desk.py sessions/29-mcp-architecture-and-the-ticketing-server/solution/src/copilot/tools/service_desk.py
 ```
 
-Expect a tool list containing `create_ticket`. The Python client shuts down
-the stdio child process when the session closes.
+In the learner copy, temporarily send the startup diagnostic to stdout and
+run the acceptance test. Observe that it no longer finds the diagnostic on
+stderr. Restore stderr and rerun before recording completion.
+
+## 4. Verify the learner implementation and the integrated app
 
 **macOS (Terminal)**
 ```bash
-python -m pytest
-python -m ruff check .
-python -m ruff format --check .
-git status --short
+python scripts/session.py test 29 --variant starter
+python scripts/session.py run 29 --variant starter
+python -m copilot mcp-ticketing-verify
+python scripts/session.py run 29 -- guardrails-verify
 ```
 
 **Windows (PowerShell)**
 ```powershell
-& $py -m pytest
-& $py -m ruff check .
-& $py -m ruff format --check .
-git status --short
+& $py scripts/session.py test 29 --variant starter
+& $py scripts/session.py run 29 --variant starter
+& $py -m copilot mcp-ticketing-verify
+& $py scripts/session.py run 29 -- guardrails-verify
 ```
 
-Record actual outputs and any required verification still pending in
-[evidence.md](evidence.md). The formal project gate is described in the
-[completion policy](../../docs/SESSION_COMPLETION_POLICY.md).
+Inspect `reports/cohort/session-29/starter/mcp-ticketing.json` and
+`reports/integrated/agents/mcp-ticketing.json`. The seeded verification
+negotiated protocol `2025-11-25`, listed `create_ticket`, and persisted one
+direct ticket and one MCP ticket. Both stored requester `E1261` and the
+same routing fields. A new child returned the same MCP ticket ID. Direct HTTP
+also replayed that ID, keeping the net ticket count at two. The report
+records zero paid calls and the inherited guardrail results separately.
+
+Record your observed output in [evidence.md](evidence.md). Carry the SDK
+tool boundary and passing tests into Session 30.

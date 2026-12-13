@@ -25,7 +25,7 @@ course = ["scikit-learn>=1.5,<2", "tiktoken>=0.7,<1", "pypdf>=5,<8", "python-doc
 neural = ["sentence-transformers>=3,<6"]
 postgres = ["psycopg[binary,pool]>=3.2,<4", "pgvector>=0.3,<1"]
 agents = ["langgraph>=1,<2", "langgraph-checkpoint-postgres>=3,<4"]
-protocols = ["mcp>=1.26,<2", "a2a-sdk>=0.3,<1"]
+protocols = ["mcp==1.30.0", "a2a-sdk>=0.3,<1"]
 telemetry = ["opentelemetry-sdk>=1.30,<2", "opentelemetry-exporter-otlp>=1.30,<2"]
 
 [project.scripts]

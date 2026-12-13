@@ -10,9 +10,9 @@ import functools
 import os
 from pathlib import Path
 
+from copilot.mcp_servers.ticketing import ticket_create_tool
 from copilot.rag.grounded import configured_rag
 from copilot.tools.runtime import Runtime
-from copilot.tools.ticketing import TicketDraft
 
 
 def make_server(
@@ -118,11 +118,8 @@ def make_server(
             os.environ["COPILOT_TICKETING_API_KEY"],
         )
 
-        @tool()
-        def create_ticket(draft: TicketDraft, idempotency_key: str) -> dict:
-            """Create a ticket for the authenticated requester only."""
-            runtime.audit(actor, "create_ticket", "attempt")
-            return client.create(actor, draft, idempotency_key)
+        # Keep deployed MCP replay keys compatible with tickets created before this lesson.
+        tool()(ticket_create_tool(actor, data, state, client, namespace_ticket_intent=False))
 
         @tool()
         def request_access(app_id: str, idempotency_key: str) -> dict:

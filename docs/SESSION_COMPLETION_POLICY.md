@@ -153,3 +153,11 @@ reports for the 25 frozen local controls and zero forbidden effects or paid
 calls. Check input handling, source evidence, output validation, identifier
 masking, tool permissions, and persisted approval and onboarding state.
 Pattern matches are recorded separately from control outcomes.
+
+Session 29 runs `mcp-ticketing-verify` with the pinned MCP SDK. Require
+matching initialization, tool-schema, direct/MCP storage and replay
+evidence from both source trees. Restart the stdio child and verify the
+same ticket ID, then replay over direct HTTP. Reject caller-supplied
+requester identity, foreign assets and changed intents. Check the existing
+MCP schemas and rerun all 25 local Session 28 guardrail controls through
+both source trees.

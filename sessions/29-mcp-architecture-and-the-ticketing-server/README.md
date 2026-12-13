@@ -16,10 +16,10 @@ Work through these implementation decisions: Pin MCP v1 SDK; create stdio ticket
 
 ## Reference implementation
 
-- [src/copilot/mcp_servers/servers.py](../../src/copilot/mcp_servers/servers.py)
-- [src/copilot/mcp_servers/client.py](../../src/copilot/mcp_servers/client.py)
-
-Run the adjacent `reference.py` from the project root. It executes the session experiment through the shared application code. Its JSON report declares whether it is an offline experiment or an integration preflight. A preflight does not satisfy the integration gate.
+Use the [macOS and PowerShell runbook](RUNBOOK.md) for the cumulative
+starter, solution, and integrated checks. The [reference launcher](reference.py)
+runs a native MCP SDK client and child server against a seeded local ticketing
+service.
 
 ## Deliberate failure exercise
 

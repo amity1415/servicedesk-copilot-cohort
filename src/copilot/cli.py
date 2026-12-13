@@ -51,6 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     commands.add_parser("tools-verify", help="verify the typed tools on local HTTP services")
     commands.add_parser("react-verify", help="verify the bounded laptop diagnostic loop")
+    commands.add_parser("mcp-ticketing-verify", help="verify native stdio ticketing over MCP")
     commands.add_parser("guardrails-verify", help="run local defensive boundary checks")
     commands.add_parser("handoff-verify", help="verify onboarding handoff and analyst queue")
     commands.add_parser("supervisor-verify", help="compare specialist and baseline workflows")
@@ -98,6 +99,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_check(settings.data_dir)
     if args.command == "react-verify":
         from copilot.agents.verify_react import run_check
+
+        return run_check(settings.data_dir)
+    if args.command == "mcp-ticketing-verify":
+        from copilot.mcp_servers.verify_ticketing import run_check
 
         return run_check(settings.data_dir)
     if args.command == "guardrails-verify":
