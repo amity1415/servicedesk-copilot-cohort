@@ -971,8 +971,9 @@
       "default_command": [
         "guardrails-verify"
       ],
-      "completion_state": "verified_awaiting_commit",
-      "completion_blocker": "session-run failed; inspect reports/completion/session-28"
+      "completion_state": "verified_committed",
+      "completion_commit": "4efcbe598facc5a0eb82455131f0c200b89ca35a",
+      "completion_evidence": "sessions/28-guardrails-and-prompt-injection-defence/verification/runtime-gate.json"
     },
     {
       "session": 29,
