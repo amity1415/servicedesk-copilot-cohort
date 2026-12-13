@@ -16,9 +16,9 @@ Work through these implementation decisions: Add onboarding lead and IT steps; u
 
 ## Reference implementation
 
-- [src/copilot/agents/planning.py](../../src/copilot/agents/planning.py)
-
-Run the adjacent `reference.py` from the project root. It executes the session experiment through the shared application code. Its JSON report declares whether it is an offline experiment or an integration preflight. A preflight does not satisfy the integration gate.
+Follow the [PowerShell and macOS runbook](RUNBOOK.md) for the cumulative
+starter, complete solution, and integrated verification. The
+[reference launcher](reference.py) runs the same solution.
 
 ## Deliberate failure exercise
 

@@ -166,6 +166,7 @@ def complete(
         24,
         25,
         26,
+        27,
     }:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
@@ -217,6 +218,7 @@ def complete(
         24: "retry-verify",
         25: "approval-verify",
         26: "supervisor-verify",
+        27: "handoff-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -238,7 +240,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -723,6 +725,40 @@ def complete(
             "integrated": integrated,
             "standalone": standalone,
         }
+    if number == 27:
+        report_paths = (
+            ROOT / "reports/integrated/agents/handoff-verify.json",
+            ROOT / "reports/cohort/session-27/solution/handoff-verify.json",
+        )
+        integrated, standalone = [
+            json.loads(report.read_text(encoding="utf-8")) for report in report_paths
+        ]
+        blocked = integrated["blocked_handoff"]
+        completed = integrated["completed_handoff"]
+        if (
+            integrated != standalone
+            or integrated["mode"] != "live-loopback-onboarding-handoffs"
+            or integrated["paid_calls"] != 0
+            or not integrated["correlation_preserved"]
+            or not integrated["survived_restart"]
+            or integrated["foreign_plan_status"] != 404
+            or integrated["manager_queue_status"] != 403
+            or integrated["client_evidence_status"] != 422
+            or integrated["queue_after_retry"] != 0
+            or integrated["inherited_diagnostic_article"] != "KB-1054"
+            or blocked["status"] != "needs_evidence"
+            or blocked["destination"] != "analyst"
+            or [row["step"] for row in blocked["evidence"]] != ["hr"]
+            or [row["step"] for row in blocked["unresolved"]]
+            != ["account", "laptop", "licences", "access"]
+            or completed["status"] != "ready"
+            or completed["destination"] != "onboarding-lead"
+            or [row["step"] for row in completed["evidence"]]
+            != ["hr", "account", "laptop", "licences", "access"]
+            or completed["unresolved"]
+        ):
+            raise RuntimeError("Session 27 requires matching durable handoff and recovery evidence")
+        evidence["hierarchical_handoffs"] = integrated
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -1052,6 +1088,20 @@ def complete(
             "src/copilot/api/supervisor.py",
             "src/copilot/cli.py",
             "tests/test_supervisor.py",
+        ]
+    if number == 27:
+        paths = [
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/27-multi-agent-ii-hierarchical-teams-and-handoffs",
+            "sessions/implementation_manifest.json",
+            "src/copilot/agents/handoffs.py",
+            "src/copilot/agents/onboarding_plan.py",
+            "src/copilot/agents/verify_handoffs.py",
+            "src/copilot/api/app.py",
+            "src/copilot/api/handoffs.py",
+            "src/copilot/cli.py",
+            "tests/test_handoffs.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

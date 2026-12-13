@@ -15,6 +15,7 @@ from copilot.agents.onboarding_plan import OnboardingPlanner
 from copilot.api.approvals import register_approvals
 from copilot.api.diagnostic_graph import register_graph
 from copilot.api.employee_memory import register_memory
+from copilot.api.handoffs import register_handoffs
 from copilot.api.http import (
     ASK_RESPONSES,
     Answer,
@@ -78,7 +79,9 @@ def create_app(
         diagnostic_decision=diagnostic_decision,
         diagnostic_max_steps=diagnostic_max_steps,
     )
-    register_onboarding(app, OnboardingPlanner(state, data, onboarding_account), identify)
+    planner = OnboardingPlanner(state, data, onboarding_account)
+    register_onboarding(app, planner, identify)
+    register_handoffs(app, planner, identify)
     memory = EmployeeMemory(state)
     register_memory(
         app, memory, identify, delete_legacy=lambda actor: runtime.memory(actor, delete=True)

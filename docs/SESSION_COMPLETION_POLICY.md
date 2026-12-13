@@ -141,3 +141,9 @@ The gate checks the scored outcomes, timings, slow-laptop trace, pending
 FinSight requests, denied premature fulfilment, and zero grants or paid
 calls. The regression test also confirms a diagnostic decision proposing
 ticket creation is blocked before the tool executor.
+
+Session 27 runs `handoff-verify` through fresh loopback APIs in both source
+trees. Verify the typed analyst case, scoped queue access, correlation ID
+across restart and recovery, all five team evidence references, and the
+inherited supervisor diagnostic. A separate acceptance test removes saved
+account evidence and checks that the downstream handoff cannot claim completion.

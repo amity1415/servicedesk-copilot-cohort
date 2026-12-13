@@ -134,7 +134,7 @@ class OnboardingPlanner:
             return {"work_item": f"{candidate_id}-licences", "application_ids": apps}
         return {"work_item": f"{candidate_id}-access", "authorization": "manual review required"}
 
-    def advance(self, actor, plan_id, *, retry=False):
+    def advance(self, actor, plan_id, *, retry=False, on_advance=None):
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             plan = self.scoped_plan(db, actor, plan_id)
@@ -179,4 +179,6 @@ class OnboardingPlanner:
             db.execute(
                 "UPDATE onboarding_plans SET payload=? WHERE id=?", (json.dumps(plan), plan_id)
             )
+            if on_advance is not None:
+                on_advance(db, plan)
             return plan
