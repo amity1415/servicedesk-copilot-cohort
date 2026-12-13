@@ -10,13 +10,19 @@ import functools
 import os
 from pathlib import Path
 
+from copilot.mcp_servers.assets import register_assets
 from copilot.mcp_servers.documents import register_documents
 from copilot.mcp_servers.ticketing import ticket_create_tool
 from copilot.tools.runtime import Runtime
 
 
 def make_server(
-    name: str, actor: str, data: Path = Path("data"), state: Path = Path(".work/runtime.sqlite3")
+    name: str,
+    actor: str,
+    data: Path = Path("data"),
+    state: Path = Path(".work/runtime.sqlite3"),
+    *,
+    assets_database_url: str | None = None,
 ):
     from mcp.server.fastmcp import FastMCP
 
@@ -43,39 +49,12 @@ def make_server(
     if name == "documents":
         register_documents(server, employee, data, tool())
     elif name == "assets_db":
-
-        @tool()
-        def get_assets(employee_id: str) -> dict:
-            """Read authorized employee assets."""
-            return {"rows": runtime.assets(actor, employee_id)}
-
-        @tool()
-        def get_employee() -> dict:
-            """Read the authenticated employee's profile."""
-            return employee
-
-        @tool()
-        def check_service_status() -> dict:
-            """Read regional service incidents."""
-            return {
-                "rows": [
-                    r
-                    for r in runtime.rows("service_incidents")
-                    if r["region"] in {employee["region"], "global"}
-                ]
-            }
-
-        @tool()
-        def get_software_catalogue() -> dict:
-            """Read the synthetic software catalogue and approval requirements."""
-            return {"rows": runtime.rows("software_catalogue")}
-
-        @tool()
-        def check_licences(app_id: str) -> dict:
-            """Read aggregate licence capacity without exposing other employees."""
-            software = next(a for a in runtime.rows("software_catalogue") if a["app_id"] == app_id)
-            used = sum(a["app_id"] == app_id for a in runtime.rows("entitlements"))
-            return {"app_id": app_id, "seats_total": software["seats_total"], "seed_used": used}
+        register_assets(
+            actor,
+            data,
+            tool(),
+            assets_database_url or os.environ.get("COPILOT_ASSETS_DATABASE_URL"),
+        )
     elif name == "ticketing":
         from copilot.tools.ticketing import TicketingClient
 

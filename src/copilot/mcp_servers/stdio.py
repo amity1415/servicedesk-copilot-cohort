@@ -58,3 +58,15 @@ def documents_session(actor: str, data: Path, *, stderr: TextIO):
         },
         stderr,
     )
+
+
+def assets_session(actor: str, data: Path, database_url: str, *, stderr: TextIO):
+    return _session(
+        "copilot.mcp_servers.assets",
+        {
+            "COPILOT_ACTOR": actor,
+            "COPILOT_DATA_DIR": str(data.resolve()),
+            "COPILOT_ASSETS_DATABASE_URL": database_url,
+        },
+        stderr,
+    )

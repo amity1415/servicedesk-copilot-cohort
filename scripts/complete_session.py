@@ -170,6 +170,7 @@ def complete(
         28,
         29,
         30,
+        31,
     }:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
@@ -225,6 +226,7 @@ def complete(
         28: "guardrails-verify",
         29: "mcp-ticketing-verify",
         30: "mcp-documents-verify",
+        31: "mcp-transports-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -246,7 +248,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -272,6 +274,8 @@ def complete(
                 ),
             ]
         )
+    if number == 31:
+        commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
     if number == 3:
         pricing = [
             "token-report",
@@ -887,6 +891,34 @@ def complete(
             raise RuntimeError("Session 30 requires native MCP scope, prompts and ticketing parity")
         evidence["mcp_documents"] = integrated
         evidence["inherited_mcp_ticketing"] = ticketing
+    if number == 31:
+        integrated, standalone = [
+            json.loads((ROOT / directory / "mcp-transports.json").read_text(encoding="utf-8"))
+            for directory in ("reports/integrated/agents", "reports/cohort/session-31/solution")
+        ]
+        if (
+            integrated != standalone
+            or integrated["mode"] != "native-mcp-http-postgres"
+            or integrated["database_role"]
+            != {
+                "employees_visible": 300,
+                "write_denied_sqlstate": "42501",
+                "reader_superuser": False,
+            }
+            or integrated["unprefixed_tokens_denied"] != 3
+            or integrated["documents"]["citations"] != ["KB-1017"]
+            or not integrated["documents"]["stdio_matches_http"]
+            or not integrated["documents"]["staff_resource_denied"]
+            or not integrated["assets_db"]["stdio_matches_http"]
+            or not integrated["assets_db"]["foreign_assets_denied"]
+            or integrated["assets_db"]["catalogue"] != 40
+            or not integrated["ticketing"]["create_ticket_listed"]
+            or not integrated["ticketing"]["replayed"]
+            or integrated["ticketing"]["writes"] != 1
+            or integrated["paid_calls"] != 0
+        ):
+            raise RuntimeError("Session 31 requires three native MCP HTTP servers and SQL denial")
+        evidence["mcp_database_transports"] = integrated
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -1276,6 +1308,23 @@ def complete(
             "src/copilot/mcp_servers/stdio.py",
             "src/copilot/mcp_servers/verify_documents.py",
             "tests/test_mcp_stdio_documents.py",
+        ]
+    if number == 31:
+        paths = [
+            "docker-compose.app.yml",
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/31-database-server-and-transports",
+            "sessions/implementation_manifest.json",
+            "src/copilot/cli.py",
+            "src/copilot/mcp_servers/assets.py",
+            "src/copilot/mcp_servers/client.py",
+            "src/copilot/mcp_servers/database_roles.py",
+            "src/copilot/mcp_servers/http.py",
+            "src/copilot/mcp_servers/servers.py",
+            "src/copilot/mcp_servers/stdio.py",
+            "src/copilot/mcp_servers/verify_transports.py",
+            "tests/test_mcp_postgres_assets.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

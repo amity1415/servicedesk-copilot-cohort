@@ -1,0 +1,80 @@
+"""Pinned MCP v1 reference: separate server boundaries over shared authorization.
+
+Stdio authenticates by process environment. HTTP must be put behind the verified
+token middleware below, rather than accepting an actor from tool arguments.
+"""
+
+from __future__ import annotations
+
+import functools
+import os
+from pathlib import Path
+
+from copilot.mcp_servers.assets import register_assets
+from copilot.mcp_servers.documents import register_documents
+from copilot.mcp_servers.ticketing import ticket_create_tool
+from copilot.tools.runtime import Runtime
+
+
+def make_server(
+    name: str,
+    actor: str,
+    data: Path = Path("data"),
+    state: Path = Path(".work/runtime.sqlite3"),
+    *,
+    assets_database_url: str | None = None,
+):
+    from mcp.server.fastmcp import FastMCP
+
+    runtime = Runtime(state, data)
+    employee = runtime.employee(actor)
+    server = FastMCP(f"larkhaven-{name}", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))
+
+    def tool():
+        def register(function):
+            @functools.wraps(function)
+            def audited(*args, **kwargs):
+                try:
+                    result = function(*args, **kwargs)
+                except Exception:
+                    runtime.audit(actor, function.__name__, "denied_or_failed")
+                    raise
+                runtime.audit(actor, function.__name__, "allowed")
+                return result
+
+            return server.tool()(audited)
+
+        return register
+
+    if name == "documents":
+        register_documents(server, employee, data, tool())
+    elif name == "assets_db":
+        register_assets(
+            actor,
+            data,
+            tool(),
+            assets_database_url or os.environ.get("COPILOT_ASSETS_DATABASE_URL"),
+        )
+    elif name == "ticketing":
+        from copilot.tools.ticketing import TicketingClient
+
+        client = TicketingClient(
+            os.getenv("COPILOT_TICKETING_BASE_URL", "http://localhost:8081"),
+            os.environ["COPILOT_TICKETING_API_KEY"],
+        )
+
+        # Keep deployed MCP replay keys compatible with tickets created before this lesson.
+        tool()(ticket_create_tool(actor, data, state, client, namespace_ticket_intent=False))
+
+    else:
+        raise ValueError("server must be documents, assets_db or ticketing")
+    return server
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("name", choices=["documents", "assets_db", "ticketing"])
+    arguments = parser.parse_args()
+    make_server(arguments.name, os.environ["COPILOT_ACTOR"]).run(transport="stdio")

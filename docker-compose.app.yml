@@ -47,6 +47,7 @@ services:
     command: ["uvicorn", "copilot.mcp_servers.http:configured_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       COPILOT_MCP_SERVER: assets_db
+      COPILOT_ASSETS_DATABASE_URL: ${COPILOT_ASSETS_DATABASE_URL:-}
       COPILOT_AUTH_TOKENS: ${COPILOT_AUTH_TOKENS:?Set the server-side token map}
     ports: ["8002:8000"]
     healthcheck:

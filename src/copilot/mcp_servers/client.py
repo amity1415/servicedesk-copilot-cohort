@@ -1,21 +1,25 @@
-"""Real MCP session setup; no home-grown JSON envelope pretending to be MCP."""
+"""Run authenticated SDK sessions over MCP Streamable HTTP."""
 
 from contextlib import asynccontextmanager
+from datetime import timedelta
+
+import httpx
 
 
 @asynccontextmanager
 async def http_session(url: str, bearer: str, httpx_client_factory=None):
     from mcp import ClientSession
-    from mcp.client.streamable_http import streamablehttp_client
+    from mcp.client.streamable_http import streamable_http_client
 
-    options = {"httpx_client_factory": httpx_client_factory} if httpx_client_factory else {}
+    factory = httpx_client_factory or httpx.AsyncClient
     async with (
-        streamablehttp_client(url, headers={"Authorization": f"Bearer {bearer}"}, **options) as (
-            read,
-            write,
-            _,
-        ),
-        ClientSession(read, write) as session,
+        factory(
+            headers={"Authorization": f"Bearer {bearer}"},
+            timeout=httpx.Timeout(30, read=300),
+            auth=None,
+        ) as http,
+        streamable_http_client(url, http_client=http) as (read, write, _),
+        ClientSession(read, write, read_timeout_seconds=timedelta(seconds=30)) as session,
     ):
         await session.initialize()
         yield session

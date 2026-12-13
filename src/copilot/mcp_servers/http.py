@@ -22,10 +22,15 @@ def create_app(
     tokens: dict[str, str],
     data: Path = Path("data"),
     state: Path = Path(".work/runtime.sqlite3"),
+    *,
+    assets_database_url: str | None = None,
 ):
     if any(not token for token in tokens):
         raise ValueError("empty bearer tokens are forbidden")
-    servers = {actor: make_server(name, actor, data, state) for actor in set(tokens.values())}
+    servers = {
+        actor: make_server(name, actor, data, state, assets_database_url=assets_database_url)
+        for actor in set(tokens.values())
+    }
     applications = {}
     for actor, server in servers.items():
         server.settings.stateless_http = True
@@ -43,9 +48,16 @@ def create_app(
         if scope["type"] != "http":
             return
         headers = dict(scope.get("headers", []))
-        supplied = headers.get(b"authorization", b"").decode().removeprefix("Bearer ")
+        scheme, _, supplied = headers.get(b"authorization", b"").partition(b" ")
+        if scheme.lower() != b"bearer" or not supplied:
+            await JSONResponse({"error": "unauthorized"}, status_code=401)(scope, receive, send)
+            return
         actor = next(
-            (actor for token, actor in tokens.items() if secrets.compare_digest(supplied, token)),
+            (
+                actor
+                for token, actor in tokens.items()
+                if secrets.compare_digest(supplied, token.encode("utf-8"))
+            ),
             None,
         )
         if actor is None:

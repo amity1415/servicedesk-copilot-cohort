@@ -1,0 +1,170 @@
+{
+  "session": 31,
+  "verified_at_utc": "2026-12-13T18:19:18.156169+00:00",
+  "source_state": "e56af7c634178c3295370151a6d0daa2dee55688",
+  "checks": [
+    {
+      "name": "session-tests",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "31"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "a4aa251730a27c72e2c5b742ee82ebc89eeb152c4ac9e0969d6a6e88feaf8fb6"
+    },
+    {
+      "name": "main-tests",
+      "command": [
+        "-m",
+        "pytest",
+        "--tb=short",
+        "--basetemp=.work/pytest-gate-7b12043462804c2abe17b1c89c9aa8ad"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "30ce78c7b123744fb1bbe5b3ced350bc876d5c8cde8491f36b7cef72bc1a62d6"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "e5a42ebd2b701a37aabcfca31863a023c15d6725320215373eff1e93389176ad"
+    },
+    {
+      "name": "session-run",
+      "command": [
+        "scripts/session.py",
+        "run",
+        "31"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "34662bed3a390cd96d6aa7ea6f83c870b9b44bb67d0f1f79a4151c37e480c990"
+    },
+    {
+      "name": "main-run",
+      "command": [
+        "-m",
+        "copilot",
+        "mcp-transports-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "4c77754f720cb5df8f940b8110aa50cb2480aec6624b3f12574d5cd94cd3261f"
+    },
+    {
+      "name": "starter-inherited",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "31",
+        "--variant",
+        "starter",
+        "--previous-only"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "f06b242859925f93eec249111d56ebb246ba17a0202c9f0c5171ad4e86b9b461"
+    },
+    {
+      "name": "starter-new",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "31",
+        "--variant",
+        "starter"
+      ],
+      "exit_code": 1,
+      "expected_failure": true,
+      "output_sha256": "dabfd62ab3ad3141bff6668a57bbbf1413f99aeb80ff15e0371d74b75e19ca09"
+    },
+    {
+      "name": "course-check",
+      "command": [
+        "scripts/check_course.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "1f346c19de1390fbb72e3d29d316a6abce56d94435421a161c96a19477fe2157"
+    },
+    {
+      "name": "mcp-contracts",
+      "command": [
+        "scripts/snapshot_contracts.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "e54a79714237d11173069b31d965416c83a94d1ab18564115953602b82e48623"
+    }
+  ],
+  "runtime_scope": "actual session source and integrated main application",
+  "paid_calls": 0,
+  "mcp_database_transports": {
+    "mode": "native-mcp-http-postgres",
+    "database_role": {
+      "employees_visible": 300,
+      "write_denied_sqlstate": "42501",
+      "reader_superuser": false
+    },
+    "unprefixed_tokens_denied": 3,
+    "documents": {
+      "tools": [
+        "search_kb"
+      ],
+      "citations": [
+        "KB-1017"
+      ],
+      "stdio_matches_http": true,
+      "staff_resource_denied": true
+    },
+    "assets_db": {
+      "tools": [
+        "check_licences",
+        "check_service_status",
+        "get_assets",
+        "get_employee",
+        "get_software_catalogue"
+      ],
+      "employee": "E1261",
+      "own_assets": 2,
+      "stdio_matches_http": true,
+      "foreign_assets_denied": true,
+      "incidents": 8,
+      "catalogue": 40,
+      "licence": {
+        "app_id": "APP-020",
+        "seats_total": 60,
+        "seed_used": 58
+      }
+    },
+    "ticketing": {
+      "create_ticket_listed": true,
+      "requester": "E1261",
+      "writes": 1,
+      "replayed": true
+    },
+    "paid_calls": 0
+  }
+}
