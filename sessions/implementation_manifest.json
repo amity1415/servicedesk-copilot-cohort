@@ -1118,7 +1118,9 @@
       "default_command": [
         "mcp-transports-verify"
       ],
-      "completion_state": "verified_awaiting_commit"
+      "completion_state": "verified_committed",
+      "completion_commit": "142cd4423cfc030c4609fb16154ddc6d34bf663a",
+      "completion_evidence": "sessions/31-database-server-and-transports/verification/runtime-gate.json"
     },
     {
       "session": 32,
