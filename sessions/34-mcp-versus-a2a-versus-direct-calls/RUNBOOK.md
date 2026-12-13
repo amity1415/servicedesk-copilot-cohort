@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/34-mcp-versus-a2a-versus-direct-calls/reference.py
+cat reports/sessions/34.json
+python -m pytest tests/test_sdk_client.py::test_every_mcp_tool_schema_matches_snapshot
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/34-mcp-versus-a2a-versus-direct-calls/reference.py
 Get-Content reports/sessions/34.json
@@ -52,11 +68,27 @@ Run each transport against equivalent fixture state in your benchmark code. Coll
 
 Generate and inspect the contract report:
 
+**macOS (Terminal)**
+```bash
+python scripts/snapshot_contracts.py
+head -n 25 tests/contracts/mcp_schemas.json
+```
+
+**Windows (PowerShell)**
 ```powershell
 python scripts/snapshot_contracts.py
 Get-Content tests/contracts/mcp_schemas.json -TotalCount 25
 ```
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .

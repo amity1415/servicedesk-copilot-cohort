@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/35-evaluation-strategy-and-golden-datasets/reference.py
+cat reports/sessions/35.json
+python -m pytest tests/test_scoring.py::test_draft_tasks_are_not_treated_as_ground_truth
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/35-evaluation-strategy-and-golden-datasets/reference.py
 Get-Content reports/sessions/35.json
@@ -51,11 +67,27 @@ Work through these changes in order:
 
 Open the supplied agent golden set and save reviewed labels in a separate copy. Record the state reset used for each task.
 
+**macOS (Terminal)**
+```bash
+head -n 2 evals/agent_golden.jsonl
+wc -l < evals/agent_golden.jsonl
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Content evals/agent_golden.jsonl -TotalCount 2
 (Get-Content evals/agent_golden.jsonl | Measure-Object -Line).Lines
 ```
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .

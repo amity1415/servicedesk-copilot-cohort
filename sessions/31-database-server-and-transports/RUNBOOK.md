@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/31-database-server-and-transports/reference.py
+cat reports/sessions/31.json
+python -m pytest tests/test_protocols.py::test_mcp_http_initialization_and_real_tool_call
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/31-database-server-and-transports/reference.py
 Get-Content reports/sessions/31.json
@@ -54,6 +70,13 @@ your lab branch. The shipped assets adapter uses fixture data.
 
 After starting the [Compose overlay](../../docs/BEGINNER_RUNBOOK.md#4-switch-to-the-full-mcp-and-hr-stack):
 
+**macOS (Terminal)**
+```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml ps
+python -c "import asyncio; from copilot.mcp_servers.client import call; result = asyncio.run(call('http://localhost:8002/mcp', 'mac-dev', 'get_employee', {})); assert not result.isError; print(result.structuredContent or result.content)"
+```
+
+**Windows (PowerShell)**
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.app.yml ps
 & $py -c "import asyncio; from copilot.mcp_servers.client import call; result = asyncio.run(call('http://localhost:8002/mcp', 'mac-dev', 'get_employee', {})); assert not result.isError; print(result.structuredContent or result.content)"
@@ -61,6 +84,15 @@ docker compose -f docker-compose.yml -f docker-compose.app.yml ps
 
 The output should identify the synthetic employee `E1261`.
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .

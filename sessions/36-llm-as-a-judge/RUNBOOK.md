@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/36-llm-as-a-judge/reference.py
+cat reports/sessions/36.json
+python -m pytest tests/test_scoring.py
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/36-llm-as-a-judge/reference.py
 Get-Content reports/sessions/36.json
@@ -51,10 +67,25 @@ Work through these changes in order:
 
 Open the answer rubric. Hand-label the required examples before calling your approved judge. A live calibration requires the judge runner you implement in this lab and a reviewed sample.
 
+**macOS (Terminal)**
+```bash
+cat evals/rubrics/answer.yaml
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Content evals/rubrics/answer.yaml
 ```
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .

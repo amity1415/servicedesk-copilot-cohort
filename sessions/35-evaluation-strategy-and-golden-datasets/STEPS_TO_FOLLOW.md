@@ -12,18 +12,34 @@ Run every command from `servicedesk-copilot/` with the environment activated. Se
 8. Implement isolated environment reset.
 9. Run the reference experiment:
 
+**macOS (Terminal)**
 ```bash
 python sessions/35-evaluation-strategy-and-golden-datasets/reference.py
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py sessions/35-evaluation-strategy-and-golden-datasets/reference.py
 ```
 
 10. Perform the deliberate failure exercise in the session README. Record the observed failure and the corrective change in `evidence.md`.
 11. Validate `40 reviewed tasks and reset proof for tickets, database and checkpoint state`. The reference experiment alone is insufficient for any live-system requirement.
 12. Run regression checks:
 
+**macOS (Terminal)**
 ```bash
 python -m pytest --basetemp=.work/pytest
 ruff check .
 ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pytest --basetemp=.work/pytest
+& $py -m ruff check .
+& $py -m ruff format --check .
 ```
 
 13. Complete the evidence template, review the diff and commit only this increment and its reviewed evidence. Do not commit `.env`, runtime databases or tokens.

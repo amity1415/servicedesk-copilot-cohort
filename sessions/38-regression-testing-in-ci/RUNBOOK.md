@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/38-regression-testing-in-ci/reference.py
+cat reports/sessions/38.json
+python -m pytest tests/test_completion_policy.py
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/38-regression-testing-in-ci/reference.py
 Get-Content reports/sessions/38.json
@@ -51,6 +67,17 @@ Work through these changes in order:
 
 Run the offline workflow commands below locally. After reviewing and committing your learner changes, push to an authorized learner branch to see CI run on GitHub.
 
+**macOS (Terminal)**
+```bash
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest
+python scripts/check_course.py
+python scripts/snapshot_contracts.py
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 python -m ruff check .
 python -m ruff format --check .
@@ -60,6 +87,15 @@ python scripts/snapshot_contracts.py
 git status --short
 ```
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .

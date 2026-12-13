@@ -5,6 +5,14 @@ with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learne
 installed. In PowerShell, run these three lines to confirm the folder and
 use its Python interpreter:
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -13,6 +21,14 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 1. Run the supplied reference and check the existing behavior
 
+**macOS (Terminal)**
+```bash
+python sessions/33-agent-to-agent-with-the-hr-agent/reference.py
+cat reports/sessions/33.json
+python -m pytest tests/test_protocols.py::test_hr_a2a_real_task_completion_and_authentication tests/test_cumulative_flow.py
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py sessions/33-agent-to-agent-with-the-hr-agent/reference.py
 Get-Content reports/sessions/33.json
@@ -53,10 +69,25 @@ Use the full-stack terminal walkthrough to run the incomplete request and then t
 
 After starting the [Compose overlay](../../docs/BEGINNER_RUNBOOK.md#4-switch-to-the-full-mcp-and-hr-stack):
 
+**macOS (Terminal)**
+```bash
+curl --fail --silent --show-error http://localhost:8090/.well-known/agent-card.json
+```
+
+**Windows (PowerShell)**
 ```powershell
 Invoke-RestMethod http://localhost:8090/.well-known/agent-card.json
 ```
 
+**macOS (Terminal)**
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pytest
 & $py -m ruff check .
