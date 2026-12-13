@@ -16,10 +16,9 @@ Work through these implementation decisions: Expose fixed parameterized employee
 
 ## Reference implementation
 
-- [src/copilot/mcp_servers/servers.py](../../src/copilot/mcp_servers/servers.py)
-- [src/copilot/mcp_servers/client.py](../../src/copilot/mcp_servers/client.py)
-
-Run the adjacent `reference.py` from the project root. It executes the session experiment through the shared application code. Its JSON report declares whether it is an offline experiment or an integration preflight. A preflight does not satisfy the integration gate.
+Use the [macOS and PowerShell runbook](RUNBOOK.md) for the cumulative
+starter, solution and integrated check. The [reference launcher](reference.py)
+verifies the PostgreSQL role and runs native SDK clients over stdio and HTTP.
 
 ## Deliberate failure exercise
 

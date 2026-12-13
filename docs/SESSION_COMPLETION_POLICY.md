@@ -167,3 +167,10 @@ employee and analyst in both source trees. Require matching tool schema,
 resource template, visibility decisions and prompt data boundaries. Preserve
 the reviewed MCP schemas and rerun the Session 29 ticketing transcript in
 both trees to verify replay still survives restart and a transport change.
+
+Session 31 runs `mcp-transports-verify` against the seeded local PostgreSQL
+database and three native MCP Streamable HTTP servers. Require matching
+standalone and integrated reports, PostgreSQL SQLSTATE `42501` for the
+reader’s zero-row INSERT probe, document and assets parity with stdio,
+foreign-asset denial, and idempotent ticket replay. Verify the reviewed MCP
+tool schema snapshot and the cumulative test suite before advancing.
