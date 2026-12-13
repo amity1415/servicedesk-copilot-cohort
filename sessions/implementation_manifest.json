@@ -924,7 +924,9 @@
       "default_command": [
         "handoff-verify"
       ],
-      "completion_state": "verified_awaiting_commit"
+      "completion_state": "verified_committed",
+      "completion_commit": "00006c0e6175b83a88e3771b7dbcbf6030d35d34",
+      "completion_evidence": "sessions/27-multi-agent-ii-hierarchical-teams-and-handoffs/verification/runtime-gate.json"
     },
     {
       "session": 28,
