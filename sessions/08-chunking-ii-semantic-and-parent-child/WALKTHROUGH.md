@@ -1,5 +1,7 @@
 # Session 08 walkthrough: Chunking II: semantic and parent-child
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You add two more chunking strategies. Semantic chunking splits where neighbouring paragraphs change topic, measured with a small local encoder. Parent-child keeps small chunks for search and maps each back to its larger parent section. Then you benchmark all four strategies on the same 20 questions.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 0: Prepare this session's dependencies
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[rag-local]"
 python -m copilot rag-model-prepare
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[rag-local]"
+& $py -m copilot rag-model-prepare
 ```
 
 ![Terminal: Install the local extra and prepare the encoder](walkthrough/0-prepare.png)
@@ -21,9 +31,17 @@ This installs the local ONNX runtime and downloads the pinned encoder from Huggi
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 8
 python scripts/session.py test 8
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 8
+& $py scripts/session.py test 8
 ```
 
 ![Terminal: Finished example: four strategies and 45 tests](walkthrough/1-finished.png)
@@ -32,8 +50,14 @@ The run benchmarks `fixed`, `recursive`, `semantic` and `parent-child`. The test
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-08/solution/rag-benchmark.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-08/solution/rag-benchmark.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Chunks, recall and time per strategy](walkthrough/2-inspect.png)
@@ -51,9 +75,17 @@ On these 20 questions, neither new strategy beats recursive, and semantic chunki
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 8 --variant starter --previous-only
 python scripts/session.py test 8 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 8 --variant starter --previous-only
+& $py scripts/session.py test 8 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 2 new tests fail](walkthrough/3-starter.png)
@@ -73,7 +105,13 @@ Open `sessions/08-chunking-ii-semantic-and-parent-child/starter/src/copilot/` an
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- /dev/null sessions/08-chunking-ii-semantic-and-parent-child/solution/src/copilot/rag/semantic_encoder.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- /dev/null sessions/08-chunking-ii-semantic-and-parent-child/solution/src/copilot/rag/semantic_encoder.py
 ```
 
@@ -83,11 +121,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 8 --variant starter
 python scripts/session.py run 8 --variant starter
 python -m copilot rag-benchmark
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 8 --variant starter
+& $py scripts/session.py run 8 --variant starter
+& $py -m copilot rag-benchmark
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated rag-benchmark and lint](walkthrough/5-after.png)

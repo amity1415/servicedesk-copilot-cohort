@@ -1,5 +1,7 @@
 # Session 05 walkthrough: Why RAG and a naive baseline
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You build the simplest retrieval baseline: fixed-size chunks, a TF-IDF index over 20 knowledge-base articles and an extractive answer with citations. Later sessions measure their improvements against it.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 5
 python scripts/session.py test 5
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 5
+& $py scripts/session.py test 5
 ```
 
 ![Terminal: Finished example: cited Mac VPN answer and 33 tests](walkthrough/1-finished.png)
@@ -21,9 +31,16 @@ The Mac VPN question is answered from **KB-1017**, with `abstained: false`, `chu
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 ls fixtures/rag-baseline/kb
 python -m json.tool reports/cohort/session-05/solution/rag-demo.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-ChildItem fixtures/rag-baseline/kb
+Get-Content reports/cohort/session-05/solution/rag-demo.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: The 20-article fixture and the cited answer](walkthrough/2-inspect.png)
@@ -32,9 +49,17 @@ The fixture holds 20 Markdown articles. The answer is the text of KB-1017, *Inst
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 5 --variant starter --previous-only
 python scripts/session.py test 5 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 5 --variant starter --previous-only
+& $py scripts/session.py test 5 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 5 new tests fail](walkthrough/3-starter.png)
@@ -54,7 +79,13 @@ Open `sessions/05-why-rag-and-a-naive-baseline/starter/src/copilot/` and make th
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/05-why-rag-and-a-naive-baseline/starter/src/copilot/rag/chunking.py sessions/05-why-rag-and-a-naive-baseline/solution/src/copilot/rag/chunking.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/05-why-rag-and-a-naive-baseline/starter/src/copilot/rag/chunking.py sessions/05-why-rag-and-a-naive-baseline/solution/src/copilot/rag/chunking.py
 ```
 
@@ -64,11 +95,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 5 --variant starter
 python scripts/session.py run 5 --variant starter
 python -m copilot rag-demo
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 5 --variant starter
+& $py scripts/session.py run 5 --variant starter
+& $py -m copilot rag-demo
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated rag-demo and lint](walkthrough/5-after.png)

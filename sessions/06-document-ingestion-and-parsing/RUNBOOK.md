@@ -8,6 +8,15 @@ In VS Code, choose **File → Open Folder** and select the repository. Choose
 **Terminal → New Terminal** and use PowerShell. Paste one command at a time.
 Keep the terminal at the repository root, even when editing session files.
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+python --version
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -29,6 +38,7 @@ you still need to create the environment. Run these commands to prepare the
 lesson, check the finished example and verify the inherited baseline (when
 applicable).
 
+**macOS (Terminal)**
 ```bash
 source .venv/bin/activate
 python --version
@@ -38,13 +48,32 @@ python -m json.tool reports/cohort/session-06/solution/rag-ingest.json
 python scripts/session.py test 6 --variant starter --previous-only
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+& $py scripts/session.py run 6
+& $py scripts/session.py test 6
+Get-Content reports/cohort/session-06/solution/rag-ingest.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
+& $py scripts/session.py test 6 --variant starter --previous-only
+```
+
 Before editing, run the first command below to see the expected starter
 failure for this lesson. After Step 4, rerun it and continue once it passes.
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 6 --variant starter
 python scripts/session.py run 6 --variant starter
 python -m copilot rag-ingest
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 6 --variant starter
+& $py scripts/session.py run 6 --variant starter
+& $py -m copilot rag-ingest
 ```
 
 Use Steps 2 and 5 below to identify the output to inspect. The optional
@@ -55,6 +84,13 @@ PowerShell inspection commands display selected fields from the same output.
 The first command runs the completed lesson. The second checks it with
 pytest. Wait for the PowerShell prompt before moving to the next command.
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py run 6
+python scripts/session.py test 6
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py run 6
 & $py scripts/session.py test 6
@@ -62,6 +98,14 @@ pytest. Wait for the PowerShell prompt before moving to the next command.
 
 Inspect the output:
 
+**macOS (Terminal)**
+```bash
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); print(json.dumps(r["first"], indent=2))' 'reports/cohort/session-06/solution/rag-ingest.json'
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); print(json.dumps(r["repeat"], indent=2))' 'reports/cohort/session-06/solution/rag-ingest.json'
+find 'reports/cohort/session-06/solution' -maxdepth 1 -type f -exec basename {} \;
+```
+
+**Windows (PowerShell)**
 ```powershell
 $r = Get-Content 'reports/cohort/session-06/solution/rag-ingest.json' -Raw | ConvertFrom-Json
 $r.first | Format-List
@@ -75,6 +119,13 @@ The first pass parses sources. The repeat pass should report zero changes when t
 
 ## 3. Run the learner's tests
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 6 --variant starter --previous-only
+python scripts/session.py test 6 --variant starter
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 6 --variant starter --previous-only
 & $py scripts/session.py test 6 --variant starter
@@ -117,6 +168,15 @@ failure exercise and full exit criteria.
 
 ## 5. Run your code and check the result
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 6 --variant starter
+python scripts/session.py run 6 --variant starter
+ls -l 'reports/cohort/session-06/starter/rag-ingest.json'
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 6 --variant starter
 & $py scripts/session.py run 6 --variant starter
@@ -129,6 +189,12 @@ observed results in [evidence.md](evidence.md).
 
 To compare with the root application, run:
 
+**macOS (Terminal)**
+```bash
+python -m copilot rag-ingest
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m copilot rag-ingest
 ```

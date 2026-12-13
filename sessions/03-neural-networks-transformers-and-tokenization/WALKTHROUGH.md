@@ -1,5 +1,7 @@
 # Session 03 walkthrough: Neural networks, transformers and tokenization
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You add a small neural network (MLP) next to the session 02 logistic regression on the same split, then measure how a named tokenizer splits tickets, articles and identifiers.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 3
 python scripts/session.py test 3
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 3
+& $py scripts/session.py test 3
 ```
 
 ![Terminal: Finished example: four models and 24 tests](walkthrough/1-finished.png)
@@ -21,10 +31,19 @@ The report now holds four models: logistic and MLP for both category and priorit
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 3 -- token-report
 python -m json.tool reports/cohort/session-03/solution/ml.json
 python -m json.tool reports/cohort/session-03/solution/tokens.json
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 3 -- token-report
+Get-Content reports/cohort/session-03/solution/ml.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
+Get-Content reports/cohort/session-03/solution/tokens.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Model comparison and token report](walkthrough/2-inspect.png)
@@ -42,9 +61,17 @@ The MLP gains under one point on category, costs about four times the training t
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 3 --variant starter --previous-only
 python scripts/session.py test 3 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 3 --variant starter --previous-only
+& $py scripts/session.py test 3 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 3 new tests fail](walkthrough/3-starter.png)
@@ -64,7 +91,13 @@ Open `sessions/03-neural-networks-transformers-and-tokenization/starter/src/copi
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/03-neural-networks-transformers-and-tokenization/starter/src/copilot/ml/train.py sessions/03-neural-networks-transformers-and-tokenization/solution/src/copilot/ml/train.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/03-neural-networks-transformers-and-tokenization/starter/src/copilot/ml/train.py sessions/03-neural-networks-transformers-and-tokenization/solution/src/copilot/ml/train.py
 ```
 
@@ -74,11 +107,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 3 --variant starter
 python scripts/session.py run 3 --variant starter
 python -m copilot compare
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 3 --variant starter
+& $py scripts/session.py run 3 --variant starter
+& $py -m copilot compare
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated compare and lint](walkthrough/5-after.png)

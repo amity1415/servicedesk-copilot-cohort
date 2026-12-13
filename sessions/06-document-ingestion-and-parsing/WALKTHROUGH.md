@@ -1,5 +1,7 @@
 # Session 06 walkthrough: Document ingestion and parsing
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You turn a mixed pile of sources (Markdown and HTML articles, PDF policies, Word runbooks) into one clean document shape, with metadata, and use content hashes so a repeat run only reprocesses what changed.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 6
 python scripts/session.py test 6
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 6
+& $py scripts/session.py test 6
 ```
 
 ![Terminal: Finished example: ingest and 38 tests](walkthrough/1-finished.png)
@@ -21,8 +31,14 @@ The run writes `rag-ingest.json`. The test command reports **38 passed**.
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-06/solution/rag-ingest.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-06/solution/rag-ingest.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: First pass 150 changed, repeat pass 0 changed](walkthrough/2-inspect.png)
@@ -31,9 +47,17 @@ The first pass parses **150 documents** and marks all **150 changed**. The repea
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 6 --variant starter --previous-only
 python scripts/session.py test 6 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 6 --variant starter --previous-only
+& $py scripts/session.py test 6 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 5 new tests fail](walkthrough/3-starter.png)
@@ -53,7 +77,13 @@ Open `sessions/06-document-ingestion-and-parsing/starter/src/copilot/` and make 
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/06-document-ingestion-and-parsing/starter/src/copilot/rag/loaders.py sessions/06-document-ingestion-and-parsing/solution/src/copilot/rag/loaders.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/06-document-ingestion-and-parsing/starter/src/copilot/rag/loaders.py sessions/06-document-ingestion-and-parsing/solution/src/copilot/rag/loaders.py
 ```
 
@@ -63,11 +93,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 6 --variant starter
 python scripts/session.py run 6 --variant starter
 python -m copilot rag-ingest
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 6 --variant starter
+& $py scripts/session.py run 6 --variant starter
+& $py -m copilot rag-ingest
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated rag-ingest and lint](walkthrough/5-after.png)

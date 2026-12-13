@@ -1,5 +1,7 @@
 # Session 00 — Install the software on macOS
 
+[Windows installation runbook](RUNBOOK-WINDOWS.md)
+
 Use **Terminal** for the commands below. Press **Command+Space**, type
 `Terminal`, and open it. Paste one command at a time and press **Return**.
 The default macOS shell is zsh. Install VS Code, Git, and Python before

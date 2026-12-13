@@ -1,5 +1,7 @@
 # Session 02 walkthrough: ML basics on ticket data
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You train category and priority classifiers with TF-IDF and logistic regression on a grouped holdout split, then look at where they are weakest.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 2
 python scripts/session.py test 2
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 2
+& $py scripts/session.py test 2
 ```
 
 ![Terminal: Finished example: grouped split and 21 tests](walkthrough/1-finished.png)
@@ -21,8 +31,14 @@ The report has **3,894 training** and **1,106 held-out** tickets. The test comma
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-02/solution/ml.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-02/solution/ml.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: Split, input fields and weakest classes](walkthrough/2-inspect.png)
@@ -31,9 +47,17 @@ The screenshot uses a short `python -c` to pull out the key fields. Group overla
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 2 --variant starter --previous-only
 python scripts/session.py test 2 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 2 --variant starter --previous-only
+& $py scripts/session.py test 2 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 4 new tests fail](walkthrough/3-starter.png)
@@ -54,7 +78,13 @@ Open `sessions/02-ml-basics-on-ticket-data/starter/src/copilot/` and make these 
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/02-ml-basics-on-ticket-data/starter/src/copilot/ml/train.py sessions/02-ml-basics-on-ticket-data/solution/src/copilot/ml/train.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/02-ml-basics-on-ticket-data/starter/src/copilot/ml/train.py sessions/02-ml-basics-on-ticket-data/solution/src/copilot/ml/train.py
 ```
 
@@ -64,11 +94,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 2 --variant starter
 python scripts/session.py run 2 --variant starter
 python -m copilot train
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 2 --variant starter
+& $py scripts/session.py run 2 --variant starter
+& $py -m copilot train
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated train and lint](walkthrough/5-after.png)

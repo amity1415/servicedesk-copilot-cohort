@@ -1,5 +1,7 @@
 # Session 00 — Install the software on Windows
 
+[macOS installation runbook](RUNBOOK-MACOS.md)
+
 Use **PowerShell** for the commands below. Open it from the Start menu, paste
 one command at a time, and press **Enter**. Install VS Code, Git, and Python
 before Session 01. Docker Desktop is used for the database lab in Session 10

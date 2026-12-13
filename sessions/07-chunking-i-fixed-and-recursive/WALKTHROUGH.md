@@ -1,5 +1,7 @@
 # Session 07 walkthrough: Chunking I: fixed and recursive
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You split documents into chunks two ways: fixed-size windows, and recursive splitting that prefers headings, paragraphs and list items as boundaries and keeps a numbered step in one piece.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 7
 python scripts/session.py test 7
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 7
+& $py scripts/session.py test 7
 ```
 
 ![Terminal: Finished example: chunk report and 42 tests](walkthrough/1-finished.png)
@@ -21,6 +31,7 @@ The run writes `rag-chunks.json`. The test command reports **42 passed**.
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-07/solution/rag-chunks.json
 python scripts/session.py run 7 -- rag-chunks --strategy fixed
@@ -29,15 +40,33 @@ python scripts/session.py run 7 -- rag-chunks --strategy recursive
 head -1 reports/cohort/session-07/solution/chunks.jsonl
 ```
 
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-07/solution/rag-chunks.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 7 -- rag-chunks --strategy fixed
+Get-Content reports/cohort/session-07/solution/chunks.jsonl -TotalCount 1
+& $py scripts/session.py run 7 -- rag-chunks --strategy recursive
+Get-Content reports/cohort/session-07/solution/chunks.jsonl -TotalCount 1
+```
+
 ![Terminal: 150 documents, 209 chunks; first chunk under each strategy](walkthrough/2-inspect.png)
 
 The default run uses the recursive strategy: **150 documents** become **209 chunks**. Both strategies write the same `chunks.jsonl` file, so read the first chunk before switching. Each chunk ID records the document, the strategy and a content hash, such as `KB-1001:fixed:…` and `KB-1001:recursive:…`. The screenshot cuts each chunk to 600 characters.
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 7 --variant starter --previous-only
 python scripts/session.py test 7 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 7 --variant starter --previous-only
+& $py scripts/session.py test 7 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 3 new tests fail](walkthrough/3-starter.png)
@@ -56,7 +85,13 @@ Open `sessions/07-chunking-i-fixed-and-recursive/starter/src/copilot/` and make 
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/07-chunking-i-fixed-and-recursive/starter/src/copilot/rag/chunking.py sessions/07-chunking-i-fixed-and-recursive/solution/src/copilot/rag/chunking.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/07-chunking-i-fixed-and-recursive/starter/src/copilot/rag/chunking.py sessions/07-chunking-i-fixed-and-recursive/solution/src/copilot/rag/chunking.py
 ```
 
@@ -66,11 +101,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 7 --variant starter
 python scripts/session.py run 7 --variant starter
 python -m copilot rag-chunks
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 7 --variant starter
+& $py scripts/session.py run 7 --variant starter
+& $py -m copilot rag-chunks
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated rag-chunks and lint](walkthrough/5-after.png)

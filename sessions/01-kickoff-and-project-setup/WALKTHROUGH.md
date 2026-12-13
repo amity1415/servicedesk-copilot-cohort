@@ -1,5 +1,7 @@
 # Session 01 walkthrough: Kickoff and project setup
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You load the 5,000-ticket JSONL export, count it by category and priority, and set up structured logging that keeps request IDs.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 1
 python scripts/session.py test 1
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 1
+& $py scripts/session.py test 1
 ```
 
 ![Terminal: Finished example: run and test session 1](walkthrough/1-finished.png)
@@ -21,9 +31,17 @@ The run prints `5000 tickets by category`, with `Network & VPN: 850`. The test c
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 head -1 data/tickets/historical_tickets.jsonl
 python scripts/session.py run 1 -- tickets-stats --by priority
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content data/tickets/historical_tickets.jsonl -TotalCount 1
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 1 -- tickets-stats --by priority
 ```
 
 ![Terminal: Ticket record and the priority breakdown](walkthrough/2-inspect.png)
@@ -32,8 +50,15 @@ Each line of the export is one ticket as a JSON object. The priority view groups
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 1 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 1 --variant starter
 ```
 
 ![Terminal: Untouched starter: 10 failing tests](walkthrough/3-starter.png)
@@ -52,7 +77,13 @@ Open `sessions/01-kickoff-and-project-setup/starter/src/copilot/` and make these
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/01-kickoff-and-project-setup/starter/src/copilot/tickets.py sessions/01-kickoff-and-project-setup/solution/src/copilot/tickets.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/01-kickoff-and-project-setup/starter/src/copilot/tickets.py sessions/01-kickoff-and-project-setup/solution/src/copilot/tickets.py
 ```
 
@@ -62,11 +93,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 1 --variant starter
 python scripts/session.py run 1 --variant starter
 python -m copilot tickets-stats
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 1 --variant starter
+& $py scripts/session.py run 1 --variant starter
+& $py -m copilot tickets-stats
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated app and lint](walkthrough/5-after.png)

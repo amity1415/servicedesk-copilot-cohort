@@ -8,6 +8,15 @@ In VS Code, choose **File → Open Folder** and select the repository. Choose
 **Terminal → New Terminal** and use PowerShell. Paste one command at a time.
 Keep the terminal at the repository root, even when editing session files.
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+python --version
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -29,6 +38,7 @@ you still need to create the environment. Run these commands to prepare the
 lesson, check the finished example and verify the inherited baseline (when
 applicable).
 
+**macOS (Terminal)**
 ```bash
 source .venv/bin/activate
 python --version
@@ -36,13 +46,29 @@ python scripts/session.py run 1
 python scripts/session.py test 1
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+& $py scripts/session.py run 1
+& $py scripts/session.py test 1
+```
+
 Before editing, run the first command below to see the expected starter
 failure for this lesson. After Step 4, rerun it and continue once it passes.
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 1 --variant starter
 python scripts/session.py run 1 --variant starter
 python -m copilot tickets-stats
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 1 --variant starter
+& $py scripts/session.py run 1 --variant starter
+& $py -m copilot tickets-stats
 ```
 
 Use Steps 2 and 5 below to identify the output to inspect. The optional
@@ -53,6 +79,13 @@ PowerShell inspection commands display selected fields from the same output.
 The first command runs the completed lesson. The second checks it with
 pytest. Wait for the PowerShell prompt before moving to the next command.
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py run 1
+python scripts/session.py test 1
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py run 1
 & $py scripts/session.py test 1
@@ -60,6 +93,13 @@ pytest. Wait for the PowerShell prompt before moving to the next command.
 
 Inspect the output:
 
+**macOS (Terminal)**
+```bash
+head -n 2 data/tickets/historical_tickets.jsonl
+python scripts/session.py run 1 -- tickets-stats --by priority
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Content data/tickets/historical_tickets.jsonl -TotalCount 2
 & $py scripts/session.py run 1 -- tickets-stats --by priority
@@ -71,6 +111,12 @@ The completed solution prints 5,000 tickets, including 850 Network & VPN tickets
 
 ## 3. Run the learner's tests
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 1 --variant starter
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 1 --variant starter
 ```
@@ -111,6 +157,14 @@ failure exercise and full exit criteria.
 
 ## 5. Run your code and check the result
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 1 --variant starter
+python scripts/session.py run 1 --variant starter
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 1 --variant starter
 & $py scripts/session.py run 1 --variant starter
@@ -122,6 +176,12 @@ observed results in [evidence.md](evidence.md).
 
 To compare with the root application, run:
 
+**macOS (Terminal)**
+```bash
+python -m copilot tickets-stats
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m copilot tickets-stats
 ```

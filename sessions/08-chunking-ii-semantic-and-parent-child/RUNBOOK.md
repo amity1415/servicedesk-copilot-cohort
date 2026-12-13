@@ -8,6 +8,15 @@ In VS Code, choose **File → Open Folder** and select the repository. Choose
 **Terminal → New Terminal** and use PowerShell. Paste one command at a time.
 Keep the terminal at the repository root, even when editing session files.
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+python --version
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -21,6 +30,13 @@ Set `$py` again whenever you open a new terminal.
 
 **For this session.** Install the `rag-local` extra and prepare the pinned CPU model.
 
+**macOS (Terminal)**
+```bash
+python -m pip install -e ".[rag-local]"
+python -m copilot rag-model-prepare
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m pip install -e ".[rag-local]"
 & $py -m copilot rag-model-prepare
@@ -34,6 +50,7 @@ you still need to create the environment. Run these commands to prepare the
 lesson, check the finished example and verify the inherited baseline (when
 applicable).
 
+**macOS (Terminal)**
 ```bash
 source .venv/bin/activate
 python --version
@@ -45,13 +62,34 @@ python -m json.tool reports/cohort/session-08/solution/rag-benchmark.json
 python scripts/session.py test 8 --variant starter --previous-only
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+& $py -m pip install -e ".[rag-local]"
+& $py -m copilot rag-model-prepare
+& $py scripts/session.py run 8
+& $py scripts/session.py test 8
+Get-Content reports/cohort/session-08/solution/rag-benchmark.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
+& $py scripts/session.py test 8 --variant starter --previous-only
+```
+
 Before editing, run the first command below to see the expected starter
 failure for this lesson. After Step 4, rerun it and continue once it passes.
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 8 --variant starter
 python scripts/session.py run 8 --variant starter
 python -m copilot rag-benchmark
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 8 --variant starter
+& $py scripts/session.py run 8 --variant starter
+& $py -m copilot rag-benchmark
 ```
 
 Use Steps 2 and 5 below to identify the output to inspect. The optional
@@ -62,6 +100,13 @@ PowerShell inspection commands display selected fields from the same output.
 The first command runs the completed lesson. The second checks it with
 pytest. Wait for the PowerShell prompt before moving to the next command.
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py run 8
+python scripts/session.py test 8
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py run 8
 & $py scripts/session.py test 8
@@ -69,6 +114,13 @@ pytest. Wait for the PowerShell prompt before moving to the next command.
 
 Inspect the output:
 
+**macOS (Terminal)**
+```bash
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); pick=lambda item: {key: item.get(key) for key in ["question_count", "label_status", "mode"]}; v=r; print(json.dumps([pick(item) for item in v] if isinstance(v, list) else pick(v), indent=2))' 'reports/cohort/session-08/solution/rag-benchmark.json'
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); print(json.dumps(r["strategies"], indent=2))' 'reports/cohort/session-08/solution/rag-benchmark.json'
+```
+
+**Windows (PowerShell)**
 ```powershell
 $r = Get-Content 'reports/cohort/session-08/solution/rag-benchmark.json' -Raw | ConvertFrom-Json
 $r | Select-Object question_count, label_status, mode
@@ -81,6 +133,13 @@ The report contains fixed, recursive, semantic, and parent-child results. Interp
 
 ## 3. Run the learner's tests
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 8 --variant starter --previous-only
+python scripts/session.py test 8 --variant starter
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 8 --variant starter --previous-only
 & $py scripts/session.py test 8 --variant starter
@@ -123,6 +182,15 @@ failure exercise and full exit criteria.
 
 ## 5. Run your code and check the result
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 8 --variant starter
+python scripts/session.py run 8 --variant starter
+ls -l 'reports/cohort/session-08/starter/rag-benchmark.json'
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 8 --variant starter
 & $py scripts/session.py run 8 --variant starter
@@ -135,6 +203,12 @@ observed results in [evidence.md](evidence.md).
 
 To compare with the root application, run:
 
+**macOS (Terminal)**
+```bash
+python -m copilot rag-benchmark
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m copilot rag-benchmark
 ```

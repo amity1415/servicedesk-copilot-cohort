@@ -8,6 +8,15 @@ In VS Code, choose **File → Open Folder** and select the repository. Choose
 **Terminal → New Terminal** and use PowerShell. Paste one command at a time.
 Keep the terminal at the repository root, even when editing session files.
 
+**macOS (Terminal)**
+```bash
+pwd
+ls -l pyproject.toml
+source .venv/bin/activate
+python --version
+```
+
+**Windows (PowerShell)**
 ```powershell
 Get-Location
 Get-Item pyproject.toml
@@ -29,6 +38,7 @@ you still need to create the environment. Run these commands to prepare the
 lesson, check the finished example and verify the inherited baseline (when
 applicable).
 
+**macOS (Terminal)**
 ```bash
 source .venv/bin/activate
 python --version
@@ -38,13 +48,32 @@ python -m json.tool reports/cohort/session-07/solution/rag-chunks.json
 python scripts/session.py test 7 --variant starter --previous-only
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py --version
+& $py scripts/session.py run 7
+& $py scripts/session.py test 7
+Get-Content reports/cohort/session-07/solution/rag-chunks.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
+& $py scripts/session.py test 7 --variant starter --previous-only
+```
+
 Before editing, run the first command below to see the expected starter
 failure for this lesson. After Step 4, rerun it and continue once it passes.
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 7 --variant starter
 python scripts/session.py run 7 --variant starter
 python -m copilot rag-chunks
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 7 --variant starter
+& $py scripts/session.py run 7 --variant starter
+& $py -m copilot rag-chunks
 ```
 
 Use Steps 2 and 5 below to identify the output to inspect. The optional
@@ -55,6 +84,13 @@ PowerShell inspection commands display selected fields from the same output.
 The first command runs the completed lesson. The second checks it with
 pytest. Wait for the PowerShell prompt before moving to the next command.
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py run 7
+python scripts/session.py test 7
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py run 7
 & $py scripts/session.py test 7
@@ -62,6 +98,16 @@ pytest. Wait for the PowerShell prompt before moving to the next command.
 
 Inspect the output:
 
+**macOS (Terminal)**
+```bash
+python -c 'import json, sys; r=json.load(open(sys.argv[1], encoding="utf-8-sig")); pick=lambda item: {key: item.get(key) for key in ["documents", "chunks", "strategy"]}; v=r; print(json.dumps([pick(item) for item in v] if isinstance(v, list) else pick(v), indent=2))' 'reports/cohort/session-07/solution/rag-chunks.json'
+python scripts/session.py run 7 -- rag-chunks --strategy fixed
+head -n 1 'reports/cohort/session-07/solution/chunks.jsonl'
+python scripts/session.py run 7 -- rag-chunks --strategy recursive
+head -n 1 'reports/cohort/session-07/solution/chunks.jsonl'
+```
+
+**Windows (PowerShell)**
 ```powershell
 $r = Get-Content 'reports/cohort/session-07/solution/rag-chunks.json' -Raw | ConvertFrom-Json
 $r | Select-Object documents, chunks, strategy
@@ -77,6 +123,13 @@ Each strategy rewrites the same chunks inspection file. Read or save the first o
 
 ## 3. Run the learner's tests
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 7 --variant starter --previous-only
+python scripts/session.py test 7 --variant starter
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 7 --variant starter --previous-only
 & $py scripts/session.py test 7 --variant starter
@@ -118,6 +171,15 @@ failure exercise and full exit criteria.
 
 ## 5. Run your code and check the result
 
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 7 --variant starter
+python scripts/session.py run 7 --variant starter
+ls -l 'reports/cohort/session-07/starter/rag-chunks.json'
+git status --short
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py scripts/session.py test 7 --variant starter
 & $py scripts/session.py run 7 --variant starter
@@ -130,6 +192,12 @@ observed results in [evidence.md](evidence.md).
 
 To compare with the root application, run:
 
+**macOS (Terminal)**
+```bash
+python -m copilot rag-chunks
+```
+
+**Windows (PowerShell)**
 ```powershell
 & $py -m copilot rag-chunks
 ```

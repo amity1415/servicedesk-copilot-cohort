@@ -5,6 +5,15 @@ It inherits the preceding solution and adds neural semantic and section parent-c
 
 Run from `D:\AI-Engineering\servicedesk-copilot`:
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/session.py test 8 --variant starter --previous-only
+.venv/bin/python scripts/session.py test 8 --variant starter
+.venv/bin/python scripts/session.py run 8
+.venv/bin/python scripts/session.py test 8
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/session.py test 8 --variant starter --previous-only
 .\.venv\Scripts\python.exe scripts/session.py test 8 --variant starter
@@ -32,6 +41,12 @@ the chunking comparison does not also change the retrieval model.
 
 For semantic model preparation (public download, no paid inference):
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python -m copilot rag-model-prepare
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\copilot.exe rag-model-prepare
 ```

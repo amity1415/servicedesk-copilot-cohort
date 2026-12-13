@@ -1,5 +1,7 @@
 # Session 04 walkthrough: Inference parameters and the first LLM call
 
+Screenshots show macOS; on Windows, run the PowerShell version of each command. The output is the same.
+
 You build a bounded model client (timeout, limited retries, usage and latency logging) and validate its reply against a typed classification schema. Everything runs against an offline HTTP fixture, so no key is needed and nothing is paid for.
 
 **Before you start:** do [Session 00](../00-software-installation/RUNBOOK-MACOS.md) once. In a terminal at the repository root, run `source .venv/bin/activate`. Every command below runs from the repository root.
@@ -10,9 +12,17 @@ Steps 1–5 follow this session's [RUNBOOK.md](RUNBOOK.md). [STEPS_TO_FOLLOW.md]
 
 ## Step 1: Run the finished example
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py run 4
 python scripts/session.py test 4
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py run 4
+& $py scripts/session.py test 4
 ```
 
 ![Terminal: Finished example: offline fixture and 28 tests](walkthrough/1-finished.png)
@@ -23,8 +33,14 @@ The log line shows a `POST` to `api.openai.com` with `200 OK`. That request neve
 
 ## Step 2: Inspect the output
 
+**macOS (Terminal)**
 ```bash
 python -m json.tool reports/cohort/session-04/solution/llm-smoke.json
+```
+
+**Windows (PowerShell)**
+```powershell
+Get-Content reports/cohort/session-04/solution/llm-smoke.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
 ![Terminal: The smoke report](walkthrough/2-inspect.png)
@@ -33,9 +49,17 @@ python -m json.tool reports/cohort/session-04/solution/llm-smoke.json
 
 ## Step 3: Run the tests on the untouched starter
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 4 --variant starter --previous-only
 python scripts/session.py test 4 --variant starter
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 4 --variant starter --previous-only
+& $py scripts/session.py test 4 --variant starter
 ```
 
 ![Terminal: Inherited tests pass; 4 new tests fail](walkthrough/3-starter.png)
@@ -54,7 +78,13 @@ Open `sessions/04-inference-parameters-and-the-first-llm-call/starter/src/copilo
 
 To compare a file with the reference, run:
 
+**macOS (Terminal)**
 ```bash
+git diff --no-index -- sessions/04-inference-parameters-and-the-first-llm-call/starter/src/copilot/llm/client.py sessions/04-inference-parameters-and-the-first-llm-call/solution/src/copilot/llm/client.py
+```
+
+**Windows (PowerShell)**
+```powershell
 git diff --no-index -- sessions/04-inference-parameters-and-the-first-llm-call/starter/src/copilot/llm/client.py sessions/04-inference-parameters-and-the-first-llm-call/solution/src/copilot/llm/client.py
 ```
 
@@ -64,11 +94,21 @@ For this walkthrough the reference changes from `solution/` were applied to the 
 
 ## Step 5: Run your code and check the result
 
+**macOS (Terminal)**
 ```bash
 python scripts/session.py test 4 --variant starter
 python scripts/session.py run 4 --variant starter
 python -m copilot llm-smoke
 ruff check . && ruff format --check .
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/session.py test 4 --variant starter
+& $py scripts/session.py run 4 --variant starter
+& $py -m copilot llm-smoke
+& $py -m ruff check .; if ($?) { & $py -m ruff format --check . }
 ```
 
 ![Terminal: Starter passes; integrated llm-smoke and lint](walkthrough/5-after.png)

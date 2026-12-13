@@ -12,6 +12,12 @@ Run these commands from `D:\AI-Engineering\servicedesk-copilot`.
 
 ## Before implementation
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/session.py test 4 --variant starter
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/session.py test 4 --variant starter
 ```
@@ -20,6 +26,12 @@ The new acceptance tests are expected to fail until the work is implemented.
 That expected failure is not a finished session. In sessions 2–4, verify inherited
 behaviour separately:
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/session.py test 4 --variant starter --previous-only
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/session.py test 4 --variant starter --previous-only
 ```
@@ -34,6 +46,13 @@ behaviour separately:
 
 ## Run the reference and acceptance checks
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/session.py run 4
+.venv/bin/python scripts/session.py test 4
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/session.py run 4
 .\.venv\Scripts\python.exe scripts/session.py test 4
@@ -54,6 +73,12 @@ API continues to use its existing workflow until its later RAG/agent milestones.
 
 ## Export a complete cumulative checkpoint
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/session.py export 4 --out .work/checkpoints/session-04
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/session.py export 4 --out .work/checkpoints/session-04
 ```
