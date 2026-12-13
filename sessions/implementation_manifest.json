@@ -878,7 +878,9 @@
       "default_command": [
         "supervisor-verify"
       ],
-      "completion_state": "verified_awaiting_commit"
+      "completion_state": "verified_committed",
+      "completion_commit": "920b49b51780ff2437e0d5f8358c0f9eb9dcb6bd",
+      "completion_evidence": "sessions/26-multi-agent-i-supervisor-and-specialists/verification/runtime-gate.json"
     },
     {
       "session": 27,
