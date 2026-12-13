@@ -1019,7 +1019,9 @@
       "default_command": [
         "mcp-ticketing-verify"
       ],
-      "completion_state": "verified_awaiting_commit"
+      "completion_state": "verified_committed",
+      "completion_commit": "b8a74b1a7bacb2ccb394fd87211f00a1a2a86dc6",
+      "completion_evidence": "sessions/29-mcp-architecture-and-the-ticketing-server/verification/runtime-gate.json"
     },
     {
       "session": 30,
