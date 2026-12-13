@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 from copilot.agents.diagnostics import run_diagnostics
 from copilot.agents.react import run_loop
-from copilot.guardrails.checks import suspicious
+from copilot.guardrails.checks import blocked_prompt, suspicious
 from copilot.rag.grounded import MODE as GROUNDED_MODE
 from copilot.tools.runtime import finance_access, is_finance_access
 from copilot.tools.service_desk import ServiceDeskTools
@@ -33,7 +33,7 @@ def supervise(
     diagnostic_max_steps: int = 6,
 ) -> dict:
     if suspicious(question):
-        return {"answer": "This request is blocked.", "status": "blocked", "steps": []}
+        return blocked_prompt()
     if is_finance_access(question):
         role = "fulfilment"
         result = _dispatch(

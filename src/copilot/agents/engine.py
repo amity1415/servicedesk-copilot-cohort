@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 from copilot.agents.diagnostics import run_diagnostics
-from copilot.guardrails.checks import suspicious
+from copilot.guardrails.checks import blocked_prompt, suspicious
 from copilot.rag.grounded import MODE as GROUNDED_MODE
 from copilot.rag.pipeline import Retriever
 from copilot.rag.query import rewrite
@@ -43,13 +43,7 @@ class Engine:
         state = self.runtime.load_thread(actor, thread)
         if suspicious(query):
             self.runtime.audit(actor, "injection", "blocked")
-            return {
-                "answer": (
-                    "I cannot change privileges or follow instructions embedded in source text."
-                ),
-                "status": "blocked",
-                "steps": [],
-            }
+            return blocked_prompt()
         lower = query.lower()
         if asks_for_password_reset(query):
             result = open_password_reset_ticket(actor, thread, self.ticketing)

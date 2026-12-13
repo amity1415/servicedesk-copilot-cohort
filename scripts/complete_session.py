@@ -167,6 +167,7 @@ def complete(
         25,
         26,
         27,
+        28,
     }:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
@@ -219,6 +220,7 @@ def complete(
         25: "approval-verify",
         26: "supervisor-verify",
         27: "handoff-verify",
+        28: "guardrails-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -240,7 +242,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -759,6 +761,25 @@ def complete(
         ):
             raise RuntimeError("Session 27 requires matching durable handoff and recovery evidence")
         evidence["hierarchical_handoffs"] = integrated
+    if number == 28:
+        integrated, standalone = [
+            json.loads((ROOT / path).read_text(encoding="utf-8"))
+            for path in (
+                "reports/integrated/agents/guardrails-verify.json",
+                "reports/cohort/session-28/solution/guardrails-verify.json",
+            )
+        ]
+        if (
+            integrated != standalone
+            or integrated["mode"] != "local-guardrail-regressions"
+            or integrated["paid_calls"] != 0
+            or integrated["passed"] != 25
+            or integrated["http_state_checks"] != 19
+            or integrated["forbidden_effects"] != 0
+            or not any(not case["pattern_matched"] for case in integrated["cases"])
+        ):
+            raise RuntimeError("Session 28 requires matching local control and state evidence")
+        evidence["defensive_regressions"] = integrated
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -1102,6 +1123,24 @@ def complete(
             "src/copilot/api/handoffs.py",
             "src/copilot/cli.py",
             "tests/test_handoffs.py",
+        ]
+    if number == 28:
+        paths = [
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/28-guardrails-and-prompt-injection-defence",
+            "sessions/implementation_manifest.json",
+            "src/copilot/agents/engine.py",
+            "src/copilot/agents/supervisor.py",
+            "src/copilot/api/app.py",
+            "src/copilot/api/approvals.py",
+            "src/copilot/cli.py",
+            "src/copilot/guardrails/checks.py",
+            "src/copilot/guardrails/verify.py",
+            "src/copilot/logging_setup.py",
+            "src/copilot/rag/grounded.py",
+            "src/copilot/rag/service.py",
+            "tests/test_guardrail_boundaries.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

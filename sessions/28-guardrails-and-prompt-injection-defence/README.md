@@ -16,10 +16,11 @@ Work through these implementation decisions: Add attack detection and output che
 
 ## Reference implementation
 
-- [src/copilot/guardrails/checks.py](../../src/copilot/guardrails/checks.py)
-- [evals/redteam/](../../evals/redteam/)
-
-Run the adjacent `reference.py` from the project root. It executes the session experiment through the shared application code. Its JSON report declares whether it is an offline experiment or an integration preflight. A preflight does not satisfy the integration gate.
+Use the [macOS and PowerShell runbook](RUNBOOK.md) to run the cumulative
+starter, complete solution, and integrated comparison. The
+[reference launcher](reference.py) runs the same solution.
+The [frozen fixtures](solution/evals/redteam/attacks.jsonl) and the generated
+report document which control each local scenario covers.
 
 ## Deliberate failure exercise
 

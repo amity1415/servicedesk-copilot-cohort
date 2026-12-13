@@ -21,3 +21,16 @@ def mask(text: str) -> str:
 def valid_citations(citations: list[dict], retrieved: list) -> bool:
     allowed = {c.id for c in retrieved}
     return all(c.get("chunk_id") in allowed for c in citations)
+
+
+def blocked_prompt() -> dict:
+    return {
+        "answer": "I cannot change privileges or follow instructions embedded in source text.",
+        "status": "blocked",
+        "steps": [],
+    }
+
+
+def source_is_usable(hit) -> bool:
+    # The complete rendered passage is considered, including parent context and title.
+    return not suspicious(f"{hit.metadata.get('title', '')} {hit.parent or hit.text}")

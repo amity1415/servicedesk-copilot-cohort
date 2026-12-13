@@ -131,7 +131,8 @@ def create_app(
                 diagnostic_max_steps=diagnostic_max_steps,
             )
         result = selected_engine.run(actor, body.question, body.thread_id)
-        memory.observe(actor, body.thread_id, body.question)
+        if result["status"] != "blocked":
+            memory.observe(actor, body.thread_id, body.question)
         return completed_result(result, body.stream)
 
     @app.post("/ingest", response_model=IngestResult)

@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from copilot.guardrails.checks import source_is_usable
 from copilot.rag.pipeline import tokens
 
 MODE = "grounded-source-selection"
@@ -56,7 +57,8 @@ def select_passages(query, hits, client):
     context = {
         hit.id: (hit, (hit.parent or hit.text)[:3600])
         for hit in hits
-        if anchors
+        if source_is_usable(hit)
+        and anchors
         & set(tokens(str(hit.metadata.get("title", "")) + " " + (hit.parent or hit.text)))
     }
     if not context:

@@ -147,3 +147,9 @@ trees. Verify the typed analyst case, scoped queue access, correlation ID
 across restart and recovery, all five team evidence references, and the
 inherited supervisor diagnostic. A separate acceptance test removes saved
 account evidence and checks that the downstream handoff cannot claim completion.
+
+Session 28 runs `guardrails-verify` in both source trees. Require matching
+reports for the 25 frozen local controls and zero forbidden effects or paid
+calls. Check input handling, source evidence, output validation, identifier
+masking, tool permissions, and persisted approval and onboarding state.
+Pattern matches are recorded separately from control outcomes.

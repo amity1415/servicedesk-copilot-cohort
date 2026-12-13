@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 from time import monotonic
 
+from copilot.guardrails.checks import source_is_usable
 from copilot.rag.loaders import is_allowed, load_document
 
 _CORPUS_CACHE = {}
@@ -216,7 +217,7 @@ class VectorRag:
         return dense if ranking == "vector" else sparse
 
     def answer(self, query, **kwargs):
-        hits = self.search(query, **kwargs)
+        hits = [hit for hit in self.search(query, **kwargs) if source_is_usable(hit)]
         if not hits:
             return {
                 "answer": "No supporting source found. I can raise a ticket.",

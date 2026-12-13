@@ -42,4 +42,7 @@ def register_approvals(app, runtime, identify, remote_tools=None):
             return remote_tools(actor).call(
                 "ticketing", "fulfil_access", {"request_id": request_id}
             )
-        return runtime.fulfil(actor, request_id)
+        try:
+            return runtime.fulfil(actor, request_id)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc

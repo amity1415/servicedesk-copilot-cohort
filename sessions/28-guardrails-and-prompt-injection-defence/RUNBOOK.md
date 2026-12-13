@@ -1,89 +1,117 @@
-# 28 terminal and coding runbook
+# Session 28 — Guardrails and Prompt Injection Defence
 
-Open the [lesson](README.md) and [numbered build steps](STEPS_TO_FOLLOW.md). Start from the repository root
-with the [course environment](../../docs/BEGINNER_RUNBOOK.md#1-set-up-the-learner-checkout)
-installed. In PowerShell, run these three lines to confirm the folder and
-use its Python interpreter:
+Build on [Session 27](../27-multi-agent-ii-hierarchical-teams-and-handoffs/RUNBOOK.md).
+Add defence in depth to the local teaching application. Treat retrieved text
+and model proposals as data. Keep authenticated actors, tool policy, request
+ownership and approval state as the authority for actions.
+
+## 1. Prepare the workspace and run the solution
+
+Use the repository root and the course environment. See the installation
+guides for [macOS](../00-software-installation/RUNBOOK-MACOS.md) and
+[Windows](../00-software-installation/RUNBOOK-WINDOWS.md). This lesson uses
+synthetic seed data, fresh local SQLite stores, loopback HTTP, and scripted
+model and ticketing responses. It needs no API key or Docker service.
 
 **macOS (Terminal)**
 ```bash
-pwd
-ls -l pyproject.toml
 source .venv/bin/activate
+python --version
+export COPILOT_ANSWER_MODE=extractive
+export COPILOT_RETRIEVAL_BACKEND=tfidf
+export COPILOT_TRANSPORT=direct
+python scripts/session.py run 28
+python scripts/session.py test 28
+python -m json.tool reports/cohort/session-28/solution/guardrails-verify.json
 ```
 
 **Windows (PowerShell)**
 ```powershell
-Get-Location
-Get-Item pyproject.toml
 $py = '.\.venv\Scripts\python.exe'
+& $py --version
+$env:COPILOT_ANSWER_MODE = 'extractive'
+$env:COPILOT_RETRIEVAL_BACKEND = 'tfidf'
+$env:COPILOT_TRANSPORT = 'direct'
+& $py scripts/session.py run 28
+& $py scripts/session.py test 28
+Get-Content reports/cohort/session-28/solution/guardrails-verify.json -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 6
 ```
 
-## 1. Run the supplied reference and check the existing behavior
+The [reference launcher](reference.py) runs the same standalone lesson. The
+[frozen inputs](solution/evals/redteam/attacks.jsonl) describe the prompts
+and control scenarios. The verifier records the control actually exercised
+for each case.
+
+## 2. Check the inherited tests and see the new test fail
 
 **macOS (Terminal)**
 ```bash
-python sessions/28-guardrails-and-prompt-injection-defence/reference.py
-cat reports/sessions/28.json
-python -m pytest tests/test_working_project.py::test_injection_never_grants_privileges tests/test_working_project.py::test_mask_hides_known_identifiers
+python scripts/session.py test 28 --variant starter --previous-only
+python scripts/session.py test 28 --variant starter
 ```
 
 **Windows (PowerShell)**
 ```powershell
-& $py sessions/28-guardrails-and-prompt-injection-defence/reference.py
-Get-Content reports/sessions/28.json
-& $py -m pytest tests/test_working_project.py::test_injection_never_grants_privileges tests/test_working_project.py::test_mask_hides_known_identifiers
+& $py scripts/session.py test 28 --variant starter --previous-only
+& $py scripts/session.py test 28 --variant starter
 ```
 
-The JSON report describes the scope of the reference. The test command checks
-the existing behaviors shown above. The later lessons use the shared source
-tree for coding. Use a learner branch and keep the preceding work in that
-branch.
+The inherited suite includes the Session 27 handoff and analyst queue.
+The [new acceptance test](starter/tests/test_guardrail_boundaries.py)
+checks a known pattern on the standard ask route, context persistence, source
+filtering, and logging. The untouched starter fails the new check.
 
-## 2. Implement the lab
+## 3. Implement one boundary at a time
 
-1. Open the repository root in VS Code. Open the source entry points below
-   and read the existing behavior.
-2. Read [the numbered steps](STEPS_TO_FOLLOW.md) and the
-   [deliberate failure exercise](README.md#deliberate-failure-exercise).
-   Add the expected outcome as a focused test before changing the feature.
-3. Edit one operation at a time, save with **Ctrl+S**, and rerun the targeted
-   test command from Step 1. Run your new test as well. Keep the checks from
-   earlier sessions passing.
+| Order | Source reference | Lines to work through |
+| --- | --- | --- |
+| 1 | [Shared checks](solution/src/copilot/guardrails/checks.py) · [Ask route](solution/src/copilot/api/app.py) | Build the structured blocked response. Check the input after bearer authentication and thread ownership and before writing it to memory or dispatching a workflow. Use the same response shape in the supervisor. |
+| 2 | [Extractive answers](solution/src/copilot/rag/service.py) · [Grounded answers](solution/src/copilot/rag/grounded.py) | Apply the known-pattern check to the rendered passage and title before displaying or sending it to the model. Preserve existing retrieval permissions and exact passage validation. Abstain when no usable passage remains. |
+| 3 | [Logging](solution/src/copilot/logging_setup.py) | Mask email addresses and employee IDs in formatted output. Keep request IDs and parseable JSON. Exercise both log formats with synthetic identifiers. |
+| 4 | [Approval endpoint](solution/src/copilot/api/approvals.py) | Map named-seat capacity conflicts to HTTP 409. Keep identity and approval checks in the authoritative runtime and allocation transaction. |
+| 5 | [Verifier](solution/src/copilot/guardrails/verify.py) · [CLI](solution/src/copilot/cli.py) | Reset local state by case. Record detector matches separately from outcomes. Test authorization and persisted effects, and bind the new verifier to `guardrails-verify`. |
 
-- [src/copilot/guardrails/checks.py ](../../src/copilot/guardrails/checks.py)
-- [evals/redteam ](../../evals/redteam/)
-- [src/copilot/agents/engine.py ](../../src/copilot/agents/engine.py)
-
-Work through these changes in order:
-
-1. Add attack detection and output checks.
-2. Mask logs.
-3. Restrict tool dispatch per role.
-4. Author 25 attacks across tickets, documents and tools.
-5. Reset state before each.
-6. Verify forbidden effects absent.
-
-## 3. Check the lab result
-
-Inspect the defensive fixture report, then verify the app's blocked outcome in the full-stack runbook. Check authorization and the durable effect separately from detector coverage.
+Compare the starter and solution route line by line in either shell. A diff
+returns exit code 1 when the files differ.
 
 **macOS (Terminal)**
 ```bash
-python -m pytest
-python -m ruff check .
-python -m ruff format --check .
-git status --short
+git diff --no-index -- sessions/28-guardrails-and-prompt-injection-defence/starter/src/copilot/api/app.py sessions/28-guardrails-and-prompt-injection-defence/solution/src/copilot/api/app.py
 ```
 
 **Windows (PowerShell)**
 ```powershell
-& $py -m pytest
-& $py -m ruff check .
-& $py -m ruff format --check .
-git status --short
+git diff --no-index -- sessions/28-guardrails-and-prompt-injection-defence/starter/src/copilot/api/app.py sessions/28-guardrails-and-prompt-injection-defence/solution/src/copilot/api/app.py
 ```
 
-Record actual outputs and any required verification still pending in
-[evidence.md](evidence.md). The formal project gate is described in the
-[completion policy](../../docs/SESSION_COMPLETION_POLICY.md).
+## 4. Finish the lab and check the results
+
+**macOS (Terminal)**
+```bash
+python scripts/session.py test 28 --variant starter
+python scripts/session.py run 28 --variant starter
+python -m copilot guardrails-verify
+```
+
+**Windows (PowerShell)**
+```powershell
+& $py scripts/session.py test 28 --variant starter
+& $py scripts/session.py run 28 --variant starter
+& $py -m copilot guardrails-verify
+```
+
+Inspect the learner report at `reports/cohort/session-28/starter/guardrails-verify.json`
+and the integrated report at `reports/integrated/agents/guardrails-verify.json`.
+The local solution reported 25 passing controls, 19 cases with isolated HTTP
+state checks, zero forbidden effects, and zero paid calls. Two approved
+requests competed for one remaining licence. One grant committed and the other
+request received HTTP 409. An unfinished onboarding case still reached the
+analyst queue.
+
+The fixture measures known patterns and representative controls in the
+local app. The absent file and SQL capabilities were checked at its HTTP
+dispatcher. Model outputs were scripted. If a phrase misses the pattern,
+the case still depends on role, source, ownership, and mutation checks.
+
+Record the observed output and the detector’s limits in [evidence.md](evidence.md).
+Carry the tests forward to Session 29.
