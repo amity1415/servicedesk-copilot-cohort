@@ -12,6 +12,17 @@ tests pass. Its new tests fail until the learner implements the increment.
 
 From `D:\AI-Engineering\servicedesk-copilot`:
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python scripts/session.py run 2
+.venv/bin/python scripts/session.py test 2
+.venv/bin/python scripts/session.py test 2 --variant starter --previous-only
+.venv/bin/python scripts/session.py test 2 --variant starter
+.venv/bin/python scripts/session.py run 3 -- token-report
+.venv/bin/python scripts/session.py export 2 --out .work/checkpoints/session-02
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe scripts/session.py run 2
 .\.venv\Scripts\python.exe scripts/session.py test 2
@@ -38,6 +49,14 @@ Local course Git tags `cohort-session-01` through `cohort-session-04` now point 
 complete exported projects (source, tests, package metadata and data). Clone a tag
 into a fresh folder rather than checking it out over the running main application:
 
+**macOS (Terminal)**
+```bash
+git clone --branch cohort-session-02 --single-branch D:\AI-Engineering\servicedesk-copilot .work/learner-session-02
+cd .work/learner-session-02
+git switch -c learner/my-session-02
+```
+
+**Windows (PowerShell)**
 ```powershell
 git clone --branch cohort-session-02 --single-branch D:\AI-Engineering\servicedesk-copilot .work/learner-session-02
 Set-Location .work/learner-session-02

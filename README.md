@@ -40,26 +40,49 @@ Everything here is fictional. Larkhaven Group, its people, systems, prices and i
 
 Python 3.12 or later. On Windows, keep the repository in a short path such as `C:\work\servicedesk-copilot`; compiled Python packages fail to load from paths longer than 260 characters.
 
+**macOS (Terminal)**
 ```bash
+python -m venv .venv
+```
+
+**Windows (PowerShell)**
+```powershell
 python -m venv .venv
 ```
 
 Activate it with `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on macOS and Linux, then:
 
+**macOS (Terminal)**
 ```bash
 pip install -e ".[dev,ticketing,course]"
 pytest
 copilot tickets-stats
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[dev,ticketing,course]"
+& $py -m pytest
+& $py -m copilot tickets-stats
+```
+
 `copilot tickets-stats` prints the historical tickets by category. Try `--by priority` or `--by assignment_group`.
 
 Set up Git and the commit hooks once:
 
+**macOS (Terminal)**
 ```bash
 git init
 pre-commit install
 cp .env.example .env
+```
+
+**Windows (PowerShell)**
+```powershell
+git init
+pre-commit install
+Copy-Item .env.example .env
 ```
 
 `.env` holds local settings and is ignored by Git. Each person sets their own
@@ -85,9 +108,17 @@ The mock's API documentation is at http://localhost:8081/docs and its rules are 
 
 The data pack is committed, so learners never need to generate it. To change its size or seed:
 
+**macOS (Terminal)**
 ```bash
 pip install -e ".[datagen]"
 python -m datagen --seed 42 --tickets 5000
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[datagen]"
+& $py -m datagen --seed 42 --tickets 5000
 ```
 
 The same seed always writes identical files; `data/manifest.json` records a checksum for each. The authored content, including every article, policy and runbook, is in `datagen/content/`.
