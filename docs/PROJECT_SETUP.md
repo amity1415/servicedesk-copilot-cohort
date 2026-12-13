@@ -28,6 +28,18 @@ weights into a local cache when you run the preparation commands.
 Use a short checkout path on Windows, such as `C:\work\servicedesk-copilot`.
 Run the remaining commands from the repository root.
 
+**macOS (Terminal)**
+```bash
+git clone https://github.com/amity1415/servicedesk-copilot-cohort.git servicedesk-copilot
+cd servicedesk-copilot
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev,ticketing,course]"
+pre-commit install
+if [ ! -f .env ]; then cp .env.example .env; fi
+```
+
+**Windows (PowerShell)**
 ```powershell
 git clone https://github.com/amity1415/servicedesk-copilot-cohort.git servicedesk-copilot
 Set-Location servicedesk-copilot
@@ -44,6 +56,15 @@ The remaining `python` and `copilot` commands work after activation. If
 PowerShell blocks activation, use `.\.venv\Scripts\python.exe` for Python
 commands and `.\.venv\Scripts\copilot.exe` for Copilot commands.
 
+**macOS (Terminal)**
+```bash
+copilot tickets-stats
+copilot ask "How do I set up VPN on my Mac?" --employee E1261
+python scripts/session.py run 1
+python scripts/session.py test 1
+```
+
+**Windows (PowerShell)**
 ```powershell
 copilot tickets-stats
 copilot ask "How do I set up VPN on my Mac?" --employee E1261
@@ -56,6 +77,16 @@ question. This smoke check uses the bundled data and extractive answering.
 For an instructor machine that will run all labs, add the optional extras and
 run the integrated checks:
 
+**macOS (Terminal)**
+```bash
+python -m pip install -e ".[dev,ticketing,course,rag-local,postgres,agents,protocols,telemetry]"
+python -m pip check
+python -m pytest
+ruff check .
+ruff format --check .
+```
+
+**Windows (PowerShell)**
 ```powershell
 python -m pip install -e ".[dev,ticketing,course,rag-local,postgres,agents,protocols,telemetry]"
 python -m pip check
@@ -70,6 +101,15 @@ standalone lesson projects in their own virtual environments.
 
 ## 3. Start supporting services
 
+**macOS (Terminal)**
+```bash
+docker compose up -d --wait db ticketing
+docker compose ps
+docker compose exec -T db psql -U copilot -d copilot -c "SELECT extversion FROM pg_extension WHERE extname = 'vector';"
+curl --fail --silent --show-error http://127.0.0.1:8081/health
+```
+
+**Windows (PowerShell)**
 ```powershell
 docker compose up -d --wait db ticketing
 docker compose ps
@@ -88,6 +128,15 @@ Set this synthetic classroom token map in the API shell. The same shell
 variables can be used later by Compose. On macOS/Linux, use
 `export NAME='value'` in place of `$env:NAME='value'`.
 
+**macOS (Terminal)**
+```bash
+export COPILOT_AUTH_TOKENS='{"mac-dev":"E1261","windows-dev":"E1068","slow-dev":"E1166","finance-dev":"E1237","manager-dev":"E1234","owner-dev":"E1233","analyst-dev":"E1203","admin-dev":"E1218","hiring-dev":"E1062"}'
+export COPILOT_TICKETING_API_KEY='dev-ticketing-key'
+export COPILOT_TRANSPORT='direct'
+copilot serve
+```
+
+**Windows (PowerShell)**
 ```powershell
 $env:COPILOT_AUTH_TOKENS='{"mac-dev":"E1261","windows-dev":"E1068","slow-dev":"E1166","finance-dev":"E1237","manager-dev":"E1234","owner-dev":"E1233","analyst-dev":"E1203","admin-dev":"E1218","hiring-dev":"E1062"}'
 $env:COPILOT_TICKETING_API_KEY='dev-ticketing-key'
@@ -97,6 +146,13 @@ copilot serve
 
 In a second activated terminal, check the API and launch the UI:
 
+**macOS (Terminal)**
+```bash
+curl --fail --silent --show-error http://127.0.0.1:8082/health
+streamlit run src/copilot/ui/chat.py
+```
+
+**Windows (PowerShell)**
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8082/health
 streamlit run src/copilot/ui/chat.py
@@ -112,6 +168,15 @@ in local settings or your organization's secret store.
 With the database healthy and the `rag-local` and `postgres` extras installed,
 run these commands in the API terminal before starting or restarting it:
 
+**macOS (Terminal)**
+```bash
+copilot rag-model-prepare
+copilot rag-postgres-verify
+export COPILOT_RETRIEVAL_BACKEND='pgvector'
+copilot serve
+```
+
+**Windows (PowerShell)**
 ```powershell
 copilot rag-model-prepare
 copilot rag-postgres-verify
@@ -151,6 +216,15 @@ Stop the host API and Streamlit first to free ports `8082` and `8501`. In the
 same shell as the synthetic token map, set the HR partner token and start the
 overlay:
 
+**macOS (Terminal)**
+```bash
+export COPILOT_HR_TOKEN='dev-hr-partner-token'
+docker compose -f docker-compose.yml -f docker-compose.app.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.app.yml ps
+curl --fail --silent --show-error http://127.0.0.1:8082/health
+```
+
+**Windows (PowerShell)**
 ```powershell
 $env:COPILOT_HR_TOKEN='dev-hr-partner-token'
 docker compose -f docker-compose.yml -f docker-compose.app.yml up -d --build
@@ -169,6 +243,12 @@ onboarding lab, use `hiring-dev` and the synthetic candidate `C-2041` with
 the fixture date `2026-11-16`. For FinSight, submit with `finance-dev`,
 approve with `manager-dev` and `owner-dev`, and fulfil with `analyst-dev`.
 
+**macOS (Terminal)**
+```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml down
+```
+
+**Windows (PowerShell)**
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.app.yml down
 ```

@@ -29,6 +29,16 @@ The company, people, incidents, documents, software charges and ticket histories
 
 From `D:\AI-Engineering\servicedesk-copilot` in PowerShell:
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python -m copilot tickets-stats
+head -n 28 data\manifest.json
+head -n 1 data\tickets\historical_tickets.jsonl
+head -n 3 data\db\csv\employees.csv
+head -n 1 evals\rag_golden.jsonl
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\copilot.exe tickets-stats
 Get-Content data\manifest.json -TotalCount 28
@@ -41,6 +51,13 @@ Get-Content evals\rag_golden.jsonl -TotalCount 1
 
 Learners do not need to regenerate the supplied corpus. If the instructor wants a separate reproduction, install the renderer extra and choose a fresh output path:
 
+**macOS (Terminal)**
+```bash
+.venv/bin/python -m pip install -e ".[datagen]"
+.venv/bin/python -m datagen --seed 42 --tickets 5000 --out .work\reproduced-data
+```
+
+**Windows (PowerShell)**
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -e ".[datagen]"
 .\.venv\Scripts\python.exe -m datagen --seed 42 --tickets 5000 --out .work\reproduced-data

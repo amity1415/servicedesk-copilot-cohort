@@ -201,11 +201,21 @@ Keep the explicit `lexical` reference backend available for offline instruction 
 
 Existing commands you can run before implementation:
 
+**macOS (Terminal)**
+```bash
+cd "/path/to/servicedesk-copilot"
+.venv/bin/python -m pytest
+.venv/bin/python -m copilot evaluate-retrieval
+```
+
+**Windows (PowerShell)**
 ```powershell
 Set-Location D:\AI-Engineering\servicedesk-copilot
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\copilot.exe evaluate-retrieval
 ```
+
+> No direct macOS equivalent; replace the Windows drive path with the location of your local checkout.
 
 Implement proposed lifecycle commands later, with `--help`, tests and documented inputs, for example `copilot ingest --collection ...`, `copilot index validate --generation ...`, `copilot index activate --generation ...` and split-aware `copilot evaluate-rag`. Do not paste these proposed commands into the current CLI expecting them to exist.
 
@@ -270,6 +280,19 @@ The inspected project is not a Git repository. Review its contents before initia
 
 Suggested first local steps, to execute when implementing milestone M00:
 
+**macOS (Terminal)**
+```bash
+cd "/path/to/servicedesk-copilot"
+git init -b main
+git status --short
+# Review exclusions and synthetic assets before staging.
+git add .gitignore pyproject.toml README.md src tests scripts docs sessions policies release
+git diff --cached --stat
+# Review .env.example, deployment files and synthetic data before staging those too.
+git commit -m "Establish reviewed Copilot reference baseline"
+```
+
+**Windows (PowerShell)**
 ```powershell
 Set-Location D:\AI-Engineering\servicedesk-copilot
 git init -b main
@@ -280,6 +303,8 @@ git diff --cached --stat
 # Review .env.example, deployment files and synthetic data before staging those too.
 git commit -m "Establish reviewed Copilot reference baseline"
 ```
+
+> No direct macOS equivalent; replace the Windows drive path with the location of your local checkout.
 
 This illustrative first commit intentionally stages a reviewed subset. A runnable baseline also needs the approved synthetic `data/`, `services/`, `.env.example`, Docker/Compose files, hooks and CI configuration; review and add those before declaring a clean-clone gate passed. Configure author identity if Git requests it. Choose the remote provider/repository explicitly; add a real remote URL only after it exists and access is approved. No push is part of this design delivery.
 

@@ -7,13 +7,20 @@ Use Python 3.12 or later and VS Code. On Windows use a short checkout path such
 as `C:\work\servicedesk-copilot`; compiled dependencies can fail under long paths.
 All commands below run in the repository root.
 
+**macOS (Terminal)**
 ```bash
+python -m venv .venv
+```
+
+**Windows (PowerShell)**
+```powershell
 python -m venv .venv
 ```
 
 Activate `.venv\Scripts\Activate.ps1` in PowerShell or
 `source .venv/bin/activate` on Linux/macOS. Install the local teaching package:
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[dev,ticketing,course]"
 python -m pytest
@@ -22,13 +29,30 @@ copilot ask "How do I set up VPN on my Mac?" --employee E1261
 python sessions/01-kickoff-and-project-setup/reference.py
 ```
 
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[dev,ticketing,course]"
+& $py -m pytest
+& $py -m copilot tickets-stats
+& $py -m copilot ask "How do I set up VPN on my Mac?" --employee E1261
+& $py sessions/01-kickoff-and-project-setup/reference.py
+```
+
 The default answer is an explicitly labelled lexical, extractive reference. It
 does not call a model, download neural weights or meet the neural RAG gate.
 
 For the optional service, graph, neural and tracing experiments:
 
+**macOS (Terminal)**
 ```bash
 python -m pip install -e ".[neural,postgres,agents,protocols,telemetry]"
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m pip install -e ".[neural,postgres,agents,protocols,telemetry]"
 ```
 
 Sentence-transformer downloads require network access and disk space. Confirm
@@ -42,6 +66,14 @@ shell or use Compose `env_file`. Never assume merely copying `.env` exports it.
 
 For a local demonstration in PowerShell, use synthetic development tokens:
 
+**macOS (Terminal)**
+```bash
+export COPILOT_AUTH_TOKENS='{"mac-dev":"E1261","windows-dev":"E1068","slow-dev":"E1166","finance-dev":"E1237","manager-dev":"E1234","owner-dev":"E1233","analyst-dev":"E1203","admin-dev":"E1218","hiring-dev":"E1062"}'
+export COPILOT_TICKETING_API_KEY='dev-ticketing-key'
+copilot serve
+```
+
+**Windows (PowerShell)**
 ```powershell
 $env:COPILOT_AUTH_TOKENS='{"mac-dev":"E1261","windows-dev":"E1068","slow-dev":"E1166","finance-dev":"E1237","manager-dev":"E1234","owner-dev":"E1233","analyst-dev":"E1203","admin-dev":"E1218","hiring-dev":"E1062"}'
 $env:COPILOT_TICKETING_API_KEY='dev-ticketing-key'
@@ -52,8 +84,15 @@ These tokens are examples for the fictional environment, not production secrets.
 The bearer map stays on the server; `/ask` cannot set an arbitrary employee ID.
 Start the UI in another activated terminal:
 
+**macOS (Terminal)**
 ```bash
 streamlit run src/copilot/ui/chat.py
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py -m streamlit run src/copilot/ui/chat.py
 ```
 
 Use the appropriate bearer token in the UI. FinSight requires approvals from
@@ -62,14 +101,27 @@ under an analyst or administrator identity.
 
 ## Infrastructure
 
+**macOS (Terminal)**
 ```bash
+docker compose up -d db ticketing
+docker compose ps
+```
+
+**Windows (PowerShell)**
+```powershell
 docker compose up -d db ticketing
 docker compose ps
 ```
 
 For the application, UI, three MCP services and HR partner together:
 
+**macOS (Terminal)**
 ```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml up --build
+```
+
+**Windows (PowerShell)**
+```powershell
 docker compose -f docker-compose.yml -f docker-compose.app.yml up --build
 ```
 
@@ -91,9 +143,17 @@ integration check.
 When working in the supplied deeply nested Windows workspace, activate its parent
 virtual environment and use:
 
+**macOS (Terminal)**
 ```bash
 python scripts/python_longpath.py -m pytest --basetemp=.work/t
 python scripts/python_longpath.py sessions/02-ml-basics-on-ticket-data/reference.py
+```
+
+**Windows (PowerShell)**
+```powershell
+$py = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { 'python' }
+& $py scripts/python_longpath.py -m pytest --basetemp=.work/t
+& $py scripts/python_longpath.py sessions/02-ml-basics-on-ticket-data/reference.py
 ```
 
 Create `.work` first if you select it as pytest's base directory. The helper adds
