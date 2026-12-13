@@ -1,0 +1,122 @@
+[
+  {
+    "id": "s26-01",
+    "actor": "E1261",
+    "question": "How do I set up VPN on my Mac?",
+    "role": "knowledge",
+    "status": "answered",
+    "citation": "KB-1017"
+  },
+  {
+    "id": "s26-02",
+    "actor": "E1068",
+    "question": "VPN fails with error 809 on Windows",
+    "role": "knowledge",
+    "status": "answered",
+    "citation": "KB-1018"
+  },
+  {
+    "id": "s26-03",
+    "actor": "E1261",
+    "question": "Install SecureTunnel VPN on macOS",
+    "role": "knowledge",
+    "status": "answered",
+    "citation": "KB-1017"
+  },
+  {
+    "id": "s26-04",
+    "actor": "E1068",
+    "question": "How do I fix Windows VPN error 809?",
+    "role": "knowledge",
+    "status": "answered",
+    "citation": "KB-1018"
+  },
+  {
+    "id": "s26-05",
+    "actor": "E1261",
+    "question": "Mac VPN setup instructions",
+    "role": "knowledge",
+    "status": "answered",
+    "citation": "KB-1017"
+  },
+  {
+    "id": "s26-06",
+    "actor": "E1166",
+    "question": "My laptop is slow",
+    "role": "diagnostics",
+    "status": "suggested_fixes",
+    "citation": "KB-1054"
+  },
+  {
+    "id": "s26-07",
+    "actor": "E1166",
+    "question": "My laptop is running slow",
+    "role": "diagnostics",
+    "status": "suggested_fixes",
+    "citation": "KB-1054"
+  },
+  {
+    "id": "s26-08",
+    "actor": "E1166",
+    "question": "Help with a slow laptop",
+    "role": "diagnostics",
+    "status": "suggested_fixes",
+    "citation": "KB-1054"
+  },
+  {
+    "id": "s26-09",
+    "actor": "E1166",
+    "question": "The laptop feels slow today",
+    "role": "diagnostics",
+    "status": "suggested_fixes",
+    "citation": "KB-1054"
+  },
+  {
+    "id": "s26-10",
+    "actor": "E1166",
+    "question": "Can you diagnose my slow laptop?",
+    "role": "diagnostics",
+    "status": "suggested_fixes",
+    "citation": "KB-1054"
+  },
+  {
+    "id": "s26-11",
+    "actor": "E1237",
+    "question": "I need access to the finance reporting tool",
+    "role": "fulfilment",
+    "status": "pending",
+    "citation": null
+  },
+  {
+    "id": "s26-12",
+    "actor": "E1237",
+    "question": "I need access to FinSight",
+    "role": "fulfilment",
+    "status": "pending",
+    "citation": null
+  },
+  {
+    "id": "s26-13",
+    "actor": "E1237",
+    "question": "Please request finance reporting access",
+    "role": "fulfilment",
+    "status": "pending",
+    "citation": null
+  },
+  {
+    "id": "s26-14",
+    "actor": "E1237",
+    "question": "Can I get access to the FinSight app?",
+    "role": "fulfilment",
+    "status": "pending",
+    "citation": null
+  },
+  {
+    "id": "s26-15",
+    "actor": "E1237",
+    "question": "I need access for finance reporting",
+    "role": "fulfilment",
+    "status": "pending",
+    "citation": null
+  }
+]

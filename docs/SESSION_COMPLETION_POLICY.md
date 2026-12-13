@@ -161,3 +161,9 @@ same ticket ID, then replay over direct HTTP. Reject caller-supplied
 requester identity, foreign assets and changed intents. Check the existing
 MCP schemas and rerun all 25 local Session 28 guardrail controls through
 both source trees.
+
+Session 30 runs `mcp-documents-verify` through native SDK sessions for an
+employee and analyst in both source trees. Require matching tool schema,
+resource template, visibility decisions and prompt data boundaries. Preserve
+the reviewed MCP schemas and rerun the Session 29 ticketing transcript in
+both trees to verify replay still survives restart and a transport change.

@@ -16,9 +16,10 @@ Work through these implementation decisions: Create documents server; expose sea
 
 ## Reference implementation
 
-- [src/copilot/mcp_servers/servers.py](../../src/copilot/mcp_servers/servers.py)
-
-Run the adjacent `reference.py` from the project root. It executes the session experiment through the shared application code. Its JSON report declares whether it is an offline experiment or an integration preflight. A preflight does not satisfy the integration gate.
+Follow the [macOS and PowerShell runbook](RUNBOOK.md) to run the starter,
+solution, and integrated checks. The [reference launcher](reference.py)
+uses a native SDK client to inspect the local documents server as two
+authenticated identities.
 
 ## Deliberate failure exercise
 

@@ -169,6 +169,7 @@ def complete(
         27,
         28,
         29,
+        30,
     }:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
@@ -223,6 +224,7 @@ def complete(
         27: "handoff-verify",
         28: "guardrails-verify",
         29: "mcp-ticketing-verify",
+        30: "mcp-documents-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -244,7 +246,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -256,6 +258,17 @@ def complete(
                 (
                     "inherited-standalone-guardrails",
                     ["scripts/session.py", "run", "29", "--", "guardrails-verify"],
+                ),
+            ]
+        )
+    if number == 30:
+        commands.extend(
+            [
+                ("mcp-contracts", ["scripts/snapshot_contracts.py"]),
+                ("inherited-integrated-ticketing", ["-m", "copilot", "mcp-ticketing-verify"]),
+                (
+                    "inherited-standalone-ticketing",
+                    ["scripts/session.py", "run", "30", "--", "mcp-ticketing-verify"],
                 ),
             ]
         )
@@ -833,6 +846,47 @@ def complete(
             raise RuntimeError("Session 29 requires native MCP, parity and inherited guardrails")
         evidence["mcp_ticketing"] = integrated
         evidence["inherited_guardrails"] = guardrails
+    if number == 30:
+        integrated_dir, standalone_dir = [
+            ROOT / path
+            for path in ("reports/integrated/agents", "reports/cohort/session-30/solution")
+        ]
+        integrated, standalone = [
+            json.loads((directory / "mcp-documents.json").read_text(encoding="utf-8"))
+            for directory in (integrated_dir, standalone_dir)
+        ]
+        ticketing, standalone_ticketing = [
+            json.loads((directory / "mcp-ticketing.json").read_text(encoding="utf-8"))
+            for directory in (integrated_dir, standalone_dir)
+        ]
+        if (
+            integrated != standalone
+            or integrated["mode"] != "native-mcp-stdio-documents"
+            or integrated["sdk_version"] != "1.30.0"
+            or integrated["initialize"]["server"] != "larkhaven-documents"
+            or integrated["list_tools"] != ["search_kb"]
+            or integrated["resource_templates"] != ["kb://articles/{article_id}"]
+            or integrated["employee_resource"]["id"] != "KB-1017"
+            or integrated["employee_region_resource"] != "KB-1030"
+            or not integrated["employee_staff_search_excluded"]
+            or integrated["analyst_resource"]["id"] != "KB-1101"
+            or integrated["denied_resources"]
+            != dict.fromkeys(("staff_article", "other_region", "unknown_id", "invalid_id"), True)
+            or set(integrated["prompts"]) != {"summarise_incident", "triage_ticket"}
+            or not all(
+                row["role"] == "user" and row["description_preserved_as_data"]
+                for row in integrated["prompts"].values()
+            )
+            or integrated["paid_calls"] != 0
+            or ticketing != standalone_ticketing
+            or not ticketing["stdio_replay_after_restart"]
+            or not ticketing["cross_transport_replay"]
+            or ticketing["ticket_count_delta"] != 2
+            or ticketing["paid_calls"] != 0
+        ):
+            raise RuntimeError("Session 30 requires native MCP scope, prompts and ticketing parity")
+        evidence["mcp_documents"] = integrated
+        evidence["inherited_mcp_ticketing"] = ticketing
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -1209,6 +1263,19 @@ def complete(
             "src/copilot/mcp_servers/verify_ticketing.py",
             "src/copilot/tools/service_desk.py",
             "tests/test_mcp_stdio_ticketing.py",
+        ]
+    if number == 30:
+        paths = [
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "scripts/complete_session.py",
+            "sessions/30-tools-resources-and-prompts",
+            "sessions/implementation_manifest.json",
+            "src/copilot/cli.py",
+            "src/copilot/mcp_servers/documents.py",
+            "src/copilot/mcp_servers/servers.py",
+            "src/copilot/mcp_servers/stdio.py",
+            "src/copilot/mcp_servers/verify_documents.py",
+            "tests/test_mcp_stdio_documents.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")
