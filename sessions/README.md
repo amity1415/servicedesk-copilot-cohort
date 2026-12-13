@@ -2,7 +2,7 @@
 
 Audience: experienced engineers who know AI fundamentals. Forty 90-minute sessions build one IT Service Desk Copilot. Read [setup](../docs/SETUP.md) first.
 
-Sessions 01–15 each have a `WALKTHROUGH.md`: a complete run of the session's steps on macOS, with terminal screenshots and the results to expect.
+Sessions 01–20 each have a `WALKTHROUGH.md`: a complete run of the session's steps on macOS, with terminal screenshots and the results to expect.
 
 Use the [session setup checklist](SETUP.md) to prepare dependencies and service
 checks for each lab.
