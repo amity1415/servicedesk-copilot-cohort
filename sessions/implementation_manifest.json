@@ -1068,7 +1068,9 @@
       "default_command": [
         "mcp-documents-verify"
       ],
-      "completion_state": "verified_awaiting_commit"
+      "completion_state": "verified_committed",
+      "completion_commit": "d19e2364ecd14ecd0628900c31154fe52de520ac",
+      "completion_evidence": "sessions/30-tools-resources-and-prompts/verification/runtime-gate.json"
     },
     {
       "session": 31,
