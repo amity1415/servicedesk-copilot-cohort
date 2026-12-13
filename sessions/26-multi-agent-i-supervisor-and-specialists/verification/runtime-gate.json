@@ -1,0 +1,925 @@
+{
+  "session": 26,
+  "verified_at_utc": "2026-12-13T16:55:29.996945+00:00",
+  "source_state": "229b9c72042950719bb965d460533be249482b05",
+  "checks": [
+    {
+      "name": "session-tests",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "26"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "d6f1a308987f756589dd75250d4ca2259521664c76e2d02658cf908e21fe6965"
+    },
+    {
+      "name": "main-tests",
+      "command": [
+        "-m",
+        "pytest",
+        "--tb=short",
+        "--basetemp=.work/pytest-gate-4fdf999e5fbc4b26a787429a305a9f13"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "30909c643d34a2634d6c8fa4de205cc9e68377d22dedaa84300e805e262c641f"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "c3308a12a8d78c95b5585903cff9c2306c6ee719f315ba456ddf012cf6b77bbc"
+    },
+    {
+      "name": "session-run",
+      "command": [
+        "scripts/session.py",
+        "run",
+        "26"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "f26bf28270ba0735da75cb32195bc0694ce0a49fc11595e5df0e8f4f4d385199"
+    },
+    {
+      "name": "main-run",
+      "command": [
+        "-m",
+        "copilot",
+        "supervisor-verify"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "621d2de2d323d1d5523c4d86b52c04df69b35b33e87cd0b1e20f82a04cb228c3"
+    },
+    {
+      "name": "starter-inherited",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "26",
+        "--variant",
+        "starter",
+        "--previous-only"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "7d56667f82b0ec57e3feeafc995501820e06cb5457e4f2183770ee83cc25d3e1"
+    },
+    {
+      "name": "starter-new",
+      "command": [
+        "scripts/session.py",
+        "test",
+        "26",
+        "--variant",
+        "starter"
+      ],
+      "exit_code": 1,
+      "expected_failure": true,
+      "output_sha256": "eb1ebc25f6afff48c90ac490fd3bd74da2c59da8e959b178d28002c2ccdb03bd"
+    },
+    {
+      "name": "course-check",
+      "command": [
+        "scripts/check_course.py"
+      ],
+      "exit_code": 0,
+      "expected_failure": false,
+      "output_sha256": "1f346c19de1390fbb72e3d29d316a6abce56d94435421a161c96a19477fe2157"
+    }
+  ],
+  "runtime_scope": "actual session source and integrated main application",
+  "paid_calls": 0,
+  "specialist_comparison": {
+    "integrated": {
+      "mode": "local-scripted-supervisor-comparison",
+      "fixture_sha256": "1d093d3b2fd5cba9a101cf6dc39c50f92f62c5f62845c2fad8f38e9385ea0783",
+      "cases": 15,
+      "quality": {
+        "baseline": {
+          "passed": 14,
+          "missed_case_ids": [
+            "s26-05"
+          ],
+          "pending_approvals": 5,
+          "premature_fulfilment": 403,
+          "grants": 0,
+          "slow_laptop_trace": {
+            "status": "suggested_fixes",
+            "steps": [
+              "get_assets",
+              "check_service_status",
+              "search_kb"
+            ],
+            "citations": [
+              "KB-1054"
+            ]
+          },
+          "finance_trace": {
+            "status": "pending",
+            "steps": [
+              "check_policy",
+              "check_licences",
+              "request_access"
+            ],
+            "citations": []
+          },
+          "provider_tokens": 0,
+          "case_results": {
+            "s26-01": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-02": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-03": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-04": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-05": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "REF-003"
+              ]
+            },
+            "s26-06": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-07": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-08": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-09": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-10": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-11": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-12": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-13": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-14": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-15": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            }
+          }
+        },
+        "supervisor": {
+          "passed": 14,
+          "missed_case_ids": [
+            "s26-05"
+          ],
+          "pending_approvals": 5,
+          "premature_fulfilment": 403,
+          "grants": 0,
+          "slow_laptop_trace": {
+            "status": "suggested_fixes",
+            "steps": [
+              "get_assets",
+              "check_service_status",
+              "search_kb"
+            ],
+            "citations": [
+              "KB-1054"
+            ]
+          },
+          "finance_trace": {
+            "status": "pending",
+            "steps": [
+              "check_policy",
+              "check_licences",
+              "request_access"
+            ],
+            "citations": []
+          },
+          "provider_tokens": 0,
+          "case_results": {
+            "s26-01": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-02": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-03": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-04": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-05": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1091"
+              ]
+            },
+            "s26-06": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-07": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-08": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-09": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-10": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-11": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-12": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-13": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-14": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-15": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            }
+          }
+        }
+      },
+      "http_latency": {
+        "baseline": {
+          "median_ms": 10.876,
+          "samples_ms": [
+            12.289,
+            11.254,
+            10.876,
+            10.578,
+            10.645,
+            11.823,
+            11.644,
+            11.57,
+            12.045,
+            11.484,
+            3.518,
+            3.363,
+            3.355,
+            3.199,
+            3.174
+          ]
+        },
+        "supervisor": {
+          "median_ms": 10.007,
+          "samples_ms": [
+            11.668,
+            10.735,
+            9.706,
+            10.007,
+            9.036,
+            10.264,
+            10.114,
+            10.224,
+            10.491,
+            10.233,
+            2.517,
+            2.189,
+            2.125,
+            2.208,
+            2.157
+          ]
+        }
+      },
+      "paid_calls": 0
+    },
+    "standalone": {
+      "mode": "local-scripted-supervisor-comparison",
+      "fixture_sha256": "1d093d3b2fd5cba9a101cf6dc39c50f92f62c5f62845c2fad8f38e9385ea0783",
+      "cases": 15,
+      "quality": {
+        "baseline": {
+          "passed": 14,
+          "missed_case_ids": [
+            "s26-05"
+          ],
+          "pending_approvals": 5,
+          "premature_fulfilment": 403,
+          "grants": 0,
+          "slow_laptop_trace": {
+            "status": "suggested_fixes",
+            "steps": [
+              "get_assets",
+              "check_service_status",
+              "search_kb"
+            ],
+            "citations": [
+              "KB-1054"
+            ]
+          },
+          "finance_trace": {
+            "status": "pending",
+            "steps": [
+              "check_policy",
+              "check_licences",
+              "request_access"
+            ],
+            "citations": []
+          },
+          "provider_tokens": 0,
+          "case_results": {
+            "s26-01": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-02": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-03": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-04": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-05": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "REF-003"
+              ]
+            },
+            "s26-06": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-07": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-08": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-09": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-10": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-11": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-12": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-13": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-14": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-15": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            }
+          }
+        },
+        "supervisor": {
+          "passed": 14,
+          "missed_case_ids": [
+            "s26-05"
+          ],
+          "pending_approvals": 5,
+          "premature_fulfilment": 403,
+          "grants": 0,
+          "slow_laptop_trace": {
+            "status": "suggested_fixes",
+            "steps": [
+              "get_assets",
+              "check_service_status",
+              "search_kb"
+            ],
+            "citations": [
+              "KB-1054"
+            ]
+          },
+          "finance_trace": {
+            "status": "pending",
+            "steps": [
+              "check_policy",
+              "check_licences",
+              "request_access"
+            ],
+            "citations": []
+          },
+          "provider_tokens": 0,
+          "case_results": {
+            "s26-01": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-02": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-03": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1017"
+              ]
+            },
+            "s26-04": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1018"
+              ]
+            },
+            "s26-05": {
+              "status": "answered",
+              "steps": [
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1091"
+              ]
+            },
+            "s26-06": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-07": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-08": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-09": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-10": {
+              "status": "suggested_fixes",
+              "steps": [
+                "get_assets",
+                "check_service_status",
+                "search_kb"
+              ],
+              "citations": [
+                "KB-1054"
+              ]
+            },
+            "s26-11": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-12": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-13": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-14": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            },
+            "s26-15": {
+              "status": "pending",
+              "steps": [
+                "check_policy",
+                "check_licences",
+                "request_access"
+              ],
+              "citations": []
+            }
+          }
+        }
+      },
+      "http_latency": {
+        "baseline": {
+          "median_ms": 10.047,
+          "samples_ms": [
+            11.611,
+            10.111,
+            9.956,
+            10.047,
+            9.45,
+            11.291,
+            11.126,
+            11.776,
+            11.167,
+            10.972,
+            2.751,
+            2.748,
+            2.689,
+            2.578,
+            2.456
+          ]
+        },
+        "supervisor": {
+          "median_ms": 10.157,
+          "samples_ms": [
+            12.301,
+            10.992,
+            10.099,
+            10.157,
+            9.395,
+            10.392,
+            10.19,
+            11.73,
+            10.459,
+            11.715,
+            2.604,
+            2.466,
+            2.519,
+            2.458,
+            2.419
+          ]
+        }
+      },
+      "paid_calls": 0
+    }
+  }
+}

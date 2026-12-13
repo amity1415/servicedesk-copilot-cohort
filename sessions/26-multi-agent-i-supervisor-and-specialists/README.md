@@ -16,9 +16,10 @@ Work through these implementation decisions: Define knowledge, diagnostics and f
 
 ## Reference implementation
 
-- [src/copilot/agents/react.py](../../src/copilot/agents/react.py)
-
-Run the adjacent `reference.py` from the project root. It executes the session experiment through the shared application code. Its JSON report declares whether it is an offline experiment or an integration preflight. A preflight does not satisfy the integration gate.
+Follow the [PowerShell and macOS runbook](RUNBOOK.md) for the starter,
+solution, and integrated comparison. The [reference launcher](reference.py)
+runs the cumulative solution. Review the [comparison decision record](COMPARISON_ADR.md)
+for measured scope and outcomes.
 
 ## Deliberate failure exercise
 

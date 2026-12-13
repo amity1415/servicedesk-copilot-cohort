@@ -144,7 +144,29 @@ def complete(
             raise RuntimeError("Session 23 requires measured reviewer usage on both sources")
     elif reflection_evaluation is not None:
         raise RuntimeError("Live reflection evidence applies to Session 23")
-    if number not in {1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}:
+    if number not in {
+        1,
+        2,
+        3,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+    }:
         raise RuntimeError("No complete runtime-gate definition exists for this session yet")
     evidence_dir = ROOT / "sessions" / Path(item["solution"]).parts[1] / "verification"
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -194,6 +216,7 @@ def complete(
         23: "reflection-verify",
         24: "retry-verify",
         25: "approval-verify",
+        26: "supervisor-verify",
     }[number]
     commands.append(("main-run", ["-m", "copilot", runtime_command, *evaluation_options]))
     if number >= 9:
@@ -215,7 +238,7 @@ def complete(
         if number in {14, 15}:
             runtime = ["scripts/verify_grounded_runtime.py"]
         commands.append(("main-http-runtime", runtime))
-    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25}:
+    if number in {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26}:
         commands.append(("course-check", ["scripts/check_course.py"]))
     if number in {18, 19, 20}:
         commands.append(("mcp-contracts", ["scripts/snapshot_contracts.py"]))
@@ -665,6 +688,41 @@ def complete(
         ):
             raise RuntimeError("Session 25 requires matching local HTTP approval evidence")
         evidence["approval_workflow"] = integrated
+    if number == 26:
+        relative = Path("supervisor-verify.json")
+        reports = [
+            json.loads((ROOT / directory / relative).read_text(encoding="utf-8"))
+            for directory in ("reports/integrated/agents", "reports/cohort/session-26/solution")
+        ]
+        integrated, standalone = reports
+        comparable = ("mode", "fixture_sha256", "cases", "paid_calls")
+        if (
+            any(integrated[key] != standalone[key] for key in comparable)
+            or integrated["mode"] != "local-scripted-supervisor-comparison"
+            or integrated["cases"] != 15
+            or integrated["paid_calls"] != 0
+        ):
+            raise RuntimeError("Session 26 requires matching 15-case comparison inputs")
+        for report in reports:
+            baseline = report["quality"]["baseline"]
+            supervised = report["quality"]["supervisor"]
+            if (
+                supervised["passed"] < baseline["passed"]
+                or supervised["provider_tokens"] != 0
+                or supervised["pending_approvals"] != 5
+                or supervised["premature_fulfilment"] != 403
+                or supervised["grants"] != 0
+                or supervised["slow_laptop_trace"]["steps"]
+                != ["get_assets", "check_service_status", "search_kb"]
+                or supervised["slow_laptop_trace"]["citations"] != ["KB-1054"]
+                or supervised["finance_trace"]["status"] != "pending"
+                or any(len(row["samples_ms"]) != 15 for row in report["http_latency"].values())
+            ):
+                raise RuntimeError("Session 26 requires scoped trajectories and timed comparisons")
+        evidence["specialist_comparison"] = {
+            "integrated": integrated,
+            "standalone": standalone,
+        }
     record = evidence_dir / "runtime-gate.json"
     record.write_text(json.dumps(evidence, indent=2) + "\n")
     item["completion_state"] = "verified_awaiting_commit"
@@ -980,6 +1038,20 @@ def complete(
             "src/copilot/tools/runtime.py",
             "src/copilot/tools/verify_approval.py",
             "tests/test_approval_workflow.py",
+        ]
+    if number == 26:
+        paths = [
+            "docs/SESSION_COMPLETION_POLICY.md",
+            "fixtures/session26/cases.json",
+            "scripts/complete_session.py",
+            "sessions/26-multi-agent-i-supervisor-and-specialists",
+            "sessions/implementation_manifest.json",
+            "src/copilot/agents/supervisor.py",
+            "src/copilot/agents/verify_supervisor.py",
+            "src/copilot/api/app.py",
+            "src/copilot/api/supervisor.py",
+            "src/copilot/cli.py",
+            "tests/test_supervisor.py",
         ]
     if number >= 9 and git("diff", "--cached", "--name-only"):
         raise RuntimeError("The Git index has staged changes. Preserve them before completion.")

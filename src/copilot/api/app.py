@@ -28,6 +28,7 @@ from copilot.api.http import (
 )
 from copilot.api.onboarding_plan import register_onboarding
 from copilot.api.reflection import register_reflection
+from copilot.api.supervisor import register_supervisor
 from copilot.api.tools import register_tools
 from copilot.config import get_settings
 from copilot.rag.grounded import configured_rag
@@ -69,6 +70,14 @@ def create_app(
     ingestion_lock = Lock()
     register_http(app)
     register_tools(app, engine.tools, identify)
+    register_supervisor(
+        app,
+        runtime,
+        engine.tools,
+        identify,
+        diagnostic_decision=diagnostic_decision,
+        diagnostic_max_steps=diagnostic_max_steps,
+    )
     register_onboarding(app, OnboardingPlanner(state, data, onboarding_account), identify)
     memory = EmployeeMemory(state)
     register_memory(

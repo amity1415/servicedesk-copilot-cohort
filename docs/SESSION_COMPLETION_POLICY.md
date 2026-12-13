@@ -134,3 +134,10 @@ stores from both source trees. The reports must match on the two-approver
 transition, denied and rejected paths, replay, one durable grant, and the
 existing VPN citation. Its regression tests also race two requests for the last
 named seat. These checks use synthetic data and make zero paid provider calls.
+
+Session 26 runs `supervisor-verify` against each API, comparing the inherited
+`/ask` workflow and the specialist endpoint on 15 identical frozen cases.
+The gate checks the scored outcomes, timings, slow-laptop trace, pending
+FinSight requests, denied premature fulfilment, and zero grants or paid
+calls. The regression test also confirms a diagnostic decision proposing
+ticket creation is blocked before the tool executor.
