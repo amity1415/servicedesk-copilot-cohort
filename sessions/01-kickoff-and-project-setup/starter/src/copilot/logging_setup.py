@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import TextIO
@@ -47,7 +48,13 @@ class JsonFormatter(logging.Formatter):
 def configure_logging(
     level: str = "INFO", fmt: str = "console", stream: TextIO | None = None
 ) -> None:
-    """TODO: implement configure_logging following this session's BUILD_GUIDE.md"""
-    raise NotImplementedError(
-        "TODO: implement configure_logging following this session's BUILD_GUIDE.md"
-    )
+    """Replace the root handlers with a single handler in the chosen format."""
+    handler = logging.StreamHandler(stream or sys.stderr)
+    if fmt == "json":
+        handler.setFormatter(JsonFormatter())
+    else:
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s %(name)s: %(message)s"))
+    root = logging.getLogger()
+    root.handlers.clear()
+    root.addHandler(handler)
+    root.setLevel(level.upper())
